@@ -83,18 +83,67 @@
   body.big { --size: 18px; }
   body.small { --size: 14px; }
 
+  /* 읽은 정도 표시줄 */
+  #progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--line); z-index: 60; }
+  #progress .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); }
+  #progress .tick { position: absolute; top: 0; width: 1px; height: 8px; background: var(--muted); opacity: .35; }
+
+  /* 상단 고정 바 (PC·모바일 공통) */
+  body { padding-top: 48px; }
+  .topbar { display: flex; position: fixed; top: 0; left: 0; right: 0; height: 48px; z-index: 55;
+    align-items: center; gap: 12px; padding: 0 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .topbar .t { font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .topbar .sep { width: 1px; height: 14px; background: var(--line); flex: none; }
+  .topbar .cur { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .tools { display: flex; gap: 6px; flex: none; margin-left: auto; }
+  .topbar .tools button { padding: 5px 12px; }
+  #progress { top: 45px; }
+  section.chapter { scroll-margin-top: 64px; }
+  nav.toc { top: 72px; max-height: calc(100vh - 96px); }
+  .toc-btn, .toc-close, .toc-backdrop { display: none; }
+
   @media (max-width: 760px) {
     .wrap { grid-template-columns: 1fr; gap: 0; }
-    nav.toc { position: static; max-height: none; padding-top: 0; margin-bottom: 32px; }
+    .topbar { padding: 0 12px; gap: 8px; }
+    .topbar .t { font-size: 13px; }
+    .topbar .tools { gap: 4px; }
+    .topbar .tools button { padding: 5px 9px; font-size: 12px; }
+    .topbar .cur { font-size: 12px; }
+    .toc-btn { display: inline-block; }
     .turn { flex-direction: column; gap: 4px; }
     .who { flex: none; }
+
+    /* 차례: 오른쪽에서 밀려 나오는 패널 */
+    nav.toc { position: fixed; top: 0; right: 0; bottom: 0; width: min(86vw, 340px); max-height: none;
+      margin: 0; padding: 20px 24px 32px; background: var(--bg); border-left: 1px solid var(--line);
+      box-shadow: -8px 0 24px rgba(0,0,0,.08); overflow-y: auto; z-index: 80;
+      transform: translateX(100%); visibility: hidden;
+      transition: transform .25s ease, visibility 0s linear .25s; }
+    nav.toc.open { transform: none; visibility: visible; transition: transform .25s ease, visibility 0s; }
+    .toc-close { display: block; margin: 0 0 20px auto; }
+    .toc-backdrop { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 70;
+      opacity: 0; pointer-events: none; transition: opacity .25s; }
+    .toc-backdrop.open { opacity: 1; pointer-events: auto; }
   }
 </style>
 </head>
 <body>
+<div id="progress" aria-hidden="true"><div class="fill"></div></div>
+<div class="topbar">
+  <span class="t">미디어와 공론장</span>
+  <span class="sep"></span>
+  <span class="cur" id="cur-chap" aria-live="polite"></span>
+  <span class="tools">
+    <button type="button" id="fs-down" aria-label="글자 작게">가−</button>
+    <button type="button" id="fs-up" aria-label="글자 크게">가+</button>
+    <button type="button" id="toc-open" class="toc-btn" aria-controls="toc" aria-expanded="false">차례</button>
+  </span>
+</div>
+<div class="toc-backdrop" id="toc-backdrop"></div>
 <div class="wrap">
 
-  <nav class="toc" aria-label="차례">
+  <nav class="toc" id="toc" aria-label="차례">
+    <button type="button" class="toc-close" id="toc-close">닫기</button>
     <h2>차례</h2>
     <ol>
       <li><a href="#ch1"><span class="n">1</span>구술성의 귀환인가</a></li>
@@ -121,10 +170,6 @@
       <p class="by">하늘바다 · 클로드</p>
       <p class="cover-desc">유튜브의 시대는 공자와 소크라테스의 말이 돌아온 것인가, <br>
       <p class="cover-desc">아니면 전혀 새로운 무언가인가.</p>
-      <div class="controls">
-        <button id="fs-down" type="button" aria-label="글자 작게">가−</button>
-        <button id="fs-up" type="button" aria-label="글자 크게">가+</button>
-      </div>
     </header>
 
     <section class="chapter" id="ch1">
@@ -403,6 +448,68 @@
   };
   document.getElementById("fs-down").addEventListener("click", () => change(-1));
   document.getElementById("fs-up").addEventListener("click", () => change(1));
+
+  // 읽은 정도 표시줄 (+ 장 위치 눈금)
+  const prog = document.getElementById("progress");
+  const fill = prog.querySelector(".fill");
+  const chapters = [...document.querySelectorAll("section.chapter")];
+  const ticks = chapters.map(() => { const t = document.createElement("span"); t.className = "tick"; prog.appendChild(t); return t; });
+  const range = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const layoutTicks = () => {
+    const r = range();
+    chapters.forEach((s, i) => {
+      const y = s.getBoundingClientRect().top + window.scrollY;
+      ticks[i].style.left = Math.min(100, Math.max(0, y / r * 100)) + "%";
+    });
+  };
+  const update = () => { fill.style.width = Math.min(100, Math.max(0, window.scrollY / range() * 100)) + "%"; };
+  let raf = 0;
+  const schedule = (fn) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fn); };
+  window.addEventListener("scroll", () => schedule(update), { passive: true });
+  window.addEventListener("resize", () => schedule(() => { layoutTicks(); update(); }));
+  window.addEventListener("load", () => { layoutTicks(); update(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layoutTicks(); update(); });
+  ["fs-down", "fs-up"].forEach(id => document.getElementById(id).addEventListener("click", () => schedule(() => { layoutTicks(); update(); })));
+  layoutTicks(); update();
+
+  // 모바일 차례 패널
+  const toc = document.getElementById("toc");
+  const backdrop = document.getElementById("toc-backdrop");
+  const openBtn = document.getElementById("toc-open");
+  const setToc = (open) => {
+    toc.classList.toggle("open", open);
+    backdrop.classList.toggle("open", open);
+    openBtn.setAttribute("aria-expanded", String(open));
+    document.body.style.overflow = open ? "hidden" : "";
+  };
+  openBtn.addEventListener("click", () => setToc(true));
+  document.getElementById("toc-close").addEventListener("click", () => setToc(false));
+  backdrop.addEventListener("click", () => setToc(false));
+  toc.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setToc(false)));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setToc(false); });
+  window.matchMedia("(min-width: 761px)").addEventListener("change", (e) => { if (e.matches) setToc(false); });
+
+  // 상단 바: 현재 읽는 장 표시
+  const cur = document.getElementById("cur-chap");
+  const sep = document.querySelector(".topbar .sep");
+  const labels = chapters.map(s => {
+    const no = s.querySelector(".chap-no"), t = s.querySelector("h2");
+    if (t) return (no ? no.textContent.replace(/\s+/g, " ").trim() + " · " : "") + t.textContent.trim();
+    const c = s.querySelector(".colophon-label");
+    return c ? c.textContent.trim() : "";
+  });
+  const updateCur = () => {
+    const line = 90; // 상단 바 아래 기준선
+    let idx = -1;
+    chapters.forEach((s, i) => { if (s.getBoundingClientRect().top <= line) idx = i; });
+    const short = window.matchMedia("(max-width: 760px)").matches;
+    cur.textContent = idx < 0 ? "" : (short ? labels[idx].replace(/^제\s*(\d+)\s*장 · /, "$1. ") : labels[idx]);
+    sep.style.visibility = idx < 0 ? "hidden" : "visible";
+  };
+  window.addEventListener("scroll", () => schedule2(updateCur), { passive: true });
+  let raf2 = 0; function schedule2(fn) { cancelAnimationFrame(raf2); raf2 = requestAnimationFrame(fn); }
+  window.addEventListener("resize", updateCur);
+  updateCur();
 </script>
 </body>
 </html>
