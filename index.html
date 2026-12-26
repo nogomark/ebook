@@ -36,6 +36,8 @@
   nav.toc li { border-bottom: 1px dotted var(--line); white-space: nowrap; }
   nav.toc a { display: flex; gap: 10px; padding: 9px 0; color: var(--fg); text-decoration: none; font-size: 14px; }
   nav.toc a:hover { color: var(--accent); }
+  nav.toc a.active { font-weight: 700; color: var(--accent); }
+  nav.toc a.active .n { font-weight: 700; }
   nav.toc .n { font-family: var(--sans); font-size: 11px; color: var(--accent-light); min-width: 22px; padding-top: 3px; }
 
   /* 표지 */
@@ -492,6 +494,7 @@
   // 상단 바: 현재 읽는 장 표시
   const cur = document.getElementById("cur-chap");
   const sep = document.querySelector(".topbar .sep");
+  const tocLinks = [...document.querySelectorAll("nav.toc a")];
   const labels = chapters.map(s => {
     const no = s.querySelector(".chap-no"), t = s.querySelector("h2");
     if (t) return (no ? no.textContent.replace(/\s+/g, " ").trim() + " · " : "") + t.textContent.trim();
@@ -503,6 +506,7 @@
     let idx = -1;
     chapters.forEach((s, i) => { if (s.getBoundingClientRect().top <= line) idx = i; });
     const short = window.matchMedia("(max-width: 760px)").matches;
+    tocLinks.forEach(a => a.classList.toggle("active", idx >= 0 && a.getAttribute("href") === "#" + chapters[idx].id));
     cur.textContent = idx < 0 ? "" : (short ? labels[idx].replace(/^제\s*(\d+)\s*장 · /, "$1. ") : labels[idx]);
     sep.style.visibility = idx < 0 ? "hidden" : "visible";
   };
