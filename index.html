@@ -66,6 +66,12 @@
   .turn.sky { background: var(--sky-bg); }
   .turn.claude { background: var(--claude-bg); }
   .who { flex: 0 0 64px; font-family: var(--sans); font-size: 13px; font-weight: 600; padding-top: 2px; }
+  /* 같은 화자가 이어질 때는 이름 생략 (본문 정렬은 유지) */
+  .turn.claude + .turn.claude .who, .turn.sky + .turn.sky .who { visibility: hidden; }
+  /* 같은 화자가 이어지면 한 말풍선처럼 붙이기 */
+  .turn.claude:has(+ .turn.claude), .turn.sky:has(+ .turn.sky) { margin-bottom: 0; padding-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .turn.claude + .turn.claude > .text > :first-child, .turn.sky + .turn.sky > .text > :first-child { margin-top: 10px; }
+  .turn.claude + .turn.claude, .turn.sky + .turn.sky { padding-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
   .turn.sky .who { color: var(--sky); }
   .turn.claude .who { color: var(--accent); }
   .text { flex: 1; min-width: 0; }
@@ -114,6 +120,7 @@
     .toc-btn { display: inline-block; }
     .turn { flex-direction: column; gap: 4px; }
     .who { flex: none; }
+    .turn.claude + .turn.claude .who, .turn.sky + .turn.sky .who { display: none; }
 
     /* 차례: 오른쪽에서 밀려 나오는 패널 */
     nav.toc { position: fixed; top: 0; right: 0; bottom: 0; width: min(86vw, 340px); max-height: none;
