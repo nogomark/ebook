@@ -1,1289 +1,410 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>미디어와 공론장</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>미디어와 공론장 · 하늘바다·클로드 대담</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #faf7f0; --fg: #1a1612; --muted: #5a4e42; --accent: #8b4513; --accent-light: #c4956a;
+    --card: #f3eee4; --line: #d4c4a8;
+    --sky: #2c4a6e; --sky-bg: #fdf6ee;
+    --claude-bg: #eef3f8;
+    --size: 16px;
+    --serif: 'Noto Serif KR', Georgia, serif;
+    --sans: 'Noto Sans KR', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1e1a14; --fg: #e8ddd0; --muted: #9a8878; --accent: #c4956a; --accent-light: #a07050; --card: #27221b; --line: #3a322a; --sky: #9fb8d6; --sky-bg: #26201a; --claude-bg: #1c2228; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: var(--serif); font-size: var(--size); line-height: 1.85;
+  }
+  .wrap {
+    max-width: 1060px; margin: 0 auto; padding: 0 20px 96px;
+    display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: start;
+  }
+  .content { max-width: 680px; width: 100%; }
 
-:root {
-  --bg: #2a1f14;
-  --paper: #faf7f0;
-  --paper-shadow: #e8e0d0;
-  --ink: #1a1612;
-  --ink-light: #5a4e42;
-  --accent: #8b4513;
-  --accent-light: #c4956a;
-  --rule: #d4c4a8;
-  --sky: #2c4a6e;
-  --claude-bg: #eef3f8;
-  --sky-bg: #fdf6ee;
-  --spine: #6b3a1f;
-  --font-serif: 'Noto Serif KR', Georgia, serif;
-  --font-sans: 'Noto Sans KR', sans-serif;
-}
+  /* 목차: 왼쪽에 고정 */
+  nav.toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; padding-top: 56px; }
+  nav.toc h2 { font-family: var(--sans); font-size: 11px; font-weight: 500; letter-spacing: .25em; color: var(--muted); text-transform: uppercase; margin: 0 0 12px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  nav.toc li { border-bottom: 1px dotted var(--line); white-space: nowrap; }
+  nav.toc a { display: flex; gap: 10px; padding: 9px 0; color: var(--fg); text-decoration: none; font-size: 14px; }
+  nav.toc a:hover { color: var(--accent); }
+  nav.toc .n { font-family: var(--sans); font-size: 11px; color: var(--accent-light); min-width: 22px; padding-top: 3px; }
 
-html, body {
-  height: 100%; overflow: hidden;
-  background: var(--bg);
-  font-family: var(--font-serif);
-}
+  /* 표지 */
+  header.cover { padding: 56px 0 32px; border-bottom: 2px solid var(--line); margin-bottom: 40px; text-align: center; }
+  .ornament { font-size: 26px; opacity: .5; margin-bottom: 18px; }
+  .kicker { font-family: var(--sans); font-size: 11px; letter-spacing: .3em; color: var(--muted); text-transform: uppercase; margin: 0 0 12px; }
+  h1 { font-size: 34px; line-height: 1.35; margin: 0 0 16px; font-weight: 700; }
+  .rule { width: 40px; height: 2px; background: var(--accent-light); margin: 0 auto 16px; }
+  .by { font-family: var(--sans); font-size: 14px; color: var(--muted); margin: 0; }
+  .cover-desc { font-size: 14px; color: var(--muted); max-width: 420px; margin: 20px auto 0; }
+  .controls { display: flex; justify-content: center; gap: 8px; margin-top: 22px; }
+  button {
+    font-family: var(--sans); font-size: 13px; color: var(--fg); background: var(--card);
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer;
+  }
 
-body {
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-}
+  /* 장 */
+  section.chapter { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .chap-head { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 20px; }
+  .chap-no { display: block; font-family: var(--sans); font-size: 11px; letter-spacing: .2em; color: var(--accent-light); text-transform: uppercase; margin-bottom: 6px; }
+  h2 { font-size: 24px; line-height: 1.4; margin: 0; font-weight: 700; }
+  .epigraph { font-style: italic; font-size: 14px; color: var(--muted); line-height: 1.9; margin: 0 0 24px; }
 
-/* ── DARK MODE ── */
-.dark { --bg: #0d0a07; --paper: #1e1a14; --paper-shadow: #151209; --ink: #e8ddd0; --ink-light: #9a8878; --accent: #c4956a; --accent-light: #a07050; --rule: #3a322a; --spine: #3a1f0a; --claude-bg: #1c2228; --sky-bg: #1a160e; }
+  /* 대화 */
+  .turn { display: flex; gap: 14px; padding: 16px 18px; border-radius: 10px; margin: 0 0 12px; }
+  .turn.sky { background: var(--sky-bg); }
+  .turn.claude { background: var(--claude-bg); }
+  .who { flex: 0 0 64px; font-family: var(--sans); font-size: 13px; font-weight: 600; padding-top: 2px; }
+  .turn.sky .who { color: var(--sky); }
+  .turn.claude .who { color: var(--accent); }
+  .text { flex: 1; min-width: 0; }
+  .text p { margin: 0 0 10px; }
+  .text p:last-child { margin-bottom: 0; }
+  .text strong { font-weight: 600; }
+  .text em { color: var(--muted); }
 
-/* ── OUTER SHELL ── */
-.shell {
-  width: 100vw; height: 100vh;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  perspective: 2000px;
-}
+  .colophon { border-top: 2px solid var(--line); padding-top: 28px; text-align: center; }
+  .colophon-label { font-family: var(--sans); font-size: 11px; letter-spacing: .2em; color: var(--muted); text-transform: uppercase; margin-bottom: 14px; }
+  .colophon p { font-size: 14px; color: var(--muted); line-height: 2; }
+  .colophon .ornament { margin: 20px 0 0; }
 
-/* ── TOP BAR ── */
-.topbar {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 10px 20px;
-  background: rgba(42,31,20,0.92);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(196,149,106,0.2);
-}
-.topbar-title {
-  font-family: var(--font-serif); font-size: 13px; font-weight: 600;
-  color: #c4956a; letter-spacing: 0.08em;
-}
-.topbar-controls { display: flex; gap: 14px; align-items: center; }
-.btn-icon {
-  background: none; border: none; cursor: pointer;
-  color: #a07050; font-size: 15px; padding: 4px 6px;
-  border-radius: 3px; transition: color 0.2s; line-height: 1;
-}
-.btn-icon:hover { color: #c4956a; }
+  .note { font-family: var(--sans); font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; margin-top: 60px; }
 
-/* ── BOOK STAGE ── */
-.book-stage {
-  position: relative;
-  display: flex; align-items: center; justify-content: center;
-  width: 100%; height: 100%;
-  padding-top: 44px;
-}
+  /* 글자 크기 */
+  body.big { --size: 18px; }
+  body.small { --size: 14px; }
 
-/* ── BOOK ── */
-.book {
-  position: relative;
-  display: flex;
-  width: min(90vw, 900px);
-  height: min(80vh, 600px);
-  transform-style: preserve-3d;
-  filter: drop-shadow(0 20px 60px rgba(0,0,0,0.6));
-}
-
-/* ── SPINE ── */
-.spine {
-  width: 28px; flex-shrink: 0;
-  background: linear-gradient(to right, #3a1f0a, #6b3a1f, #4a2510);
-  border-radius: 2px 0 0 2px;
-  display: flex; align-items: center; justify-content: center;
-  position: relative;
-  z-index: 10;
-  box-shadow: inset -3px 0 8px rgba(0,0,0,0.4), 2px 0 6px rgba(0,0,0,0.3);
-}
-.spine-text {
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  transform: rotate(0deg);
-  font-family: var(--font-serif);
-  font-size: 9px; font-weight: 600;
-  color: #c4956a; letter-spacing: 0.15em;
-  opacity: 0.8;
-}
-
-/* ── PAGE CONTAINER ── */
-.pages-wrap {
-  flex: 1; position: relative;
-  transform-style: preserve-3d;
-  overflow: hidden;
-  border-radius: 0 3px 3px 0;
-}
-
-/* ── SINGLE PAGE (mobile / current) ── */
-.page-single {
-  position: absolute; inset: 0;
-  background: var(--paper);
-  overflow-y: auto;
-  padding: 32px 28px 24px;
-  scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
-  border-left: 1px solid var(--rule);
-}
-.page-single::-webkit-scrollbar { width: 3px; }
-.page-single::-webkit-scrollbar-thumb { background: var(--rule); }
-
-/* ── TWO-PAGE SPREAD (desktop) ── */
-.spread {
-  display: none;
-  position: absolute; inset: 0;
-  transform-style: preserve-3d;
-}
-
-/* ── FLIP ANIMATION ── */
-.page-flip-container {
-  position: absolute; inset: 0;
-  transform-style: preserve-3d;
-}
-
-.page-left, .page-right {
-  position: absolute; top: 0; bottom: 0;
-  width: 50%;
-  background: var(--paper);
-  overflow: hidden;
-}
-.page-left { left: 0; border-right: 1px solid var(--rule); }
-.page-right { right: 0; }
-
-.page-left .page-inner,
-.page-right .page-inner {
-  height: 100%; overflow-y: auto;
-  padding: 28px 24px 20px;
-  scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
-}
-.page-left .page-inner::-webkit-scrollbar,
-.page-right .page-inner::-webkit-scrollbar { width: 3px; }
-.page-left .page-inner::-webkit-scrollbar-thumb,
-.page-right .page-inner::-webkit-scrollbar-thumb { background: var(--rule); }
-
-/* page number */
-.pg-num {
-  text-align: center;
-  font-family: var(--font-sans); font-size: 10px;
-  color: var(--ink-light); font-weight: 300;
-  padding: 6px 0 0;
-  border-top: 1px solid var(--rule);
-  margin-top: 12px;
-}
-
-/* ── FLIP EFFECT ── */
-.flip-panel {
-  position: absolute; top: 0; bottom: 0; right: 0;
-  width: 50%;
-  transform-origin: left center;
-  transform-style: preserve-3d;
-  transition: transform 0.6s cubic-bezier(0.645, 0.045, 0.355, 1.000);
-  pointer-events: none;
-  z-index: 20;
-}
-.flip-panel.flipping-forward { animation: flipForward 0.6s cubic-bezier(0.645,0.045,0.355,1.000) forwards; }
-.flip-panel.flipping-back    { animation: flipBack    0.6s cubic-bezier(0.645,0.045,0.355,1.000) forwards; }
-
-@keyframes flipForward {
-  0%   { transform: rotateY(0deg);    }
-  100% { transform: rotateY(-180deg); }
-}
-@keyframes flipBack {
-  0%   { transform: rotateY(-180deg); }
-  100% { transform: rotateY(0deg);    }
-}
-
-.flip-front, .flip-back {
-  position: absolute; inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  background: var(--paper);
-  overflow: hidden;
-  padding: 28px 24px 20px;
-  box-shadow: inset -4px 0 12px rgba(0,0,0,0.08);
-}
-.flip-back { transform: rotateY(180deg); }
-
-/* center crease shadow */
-.crease {
-  position: absolute; top: 0; bottom: 0;
-  left: 50%; width: 4px;
-  background: linear-gradient(to right, rgba(0,0,0,0.12), rgba(0,0,0,0.04), rgba(0,0,0,0.12));
-  transform: translateX(-50%);
-  z-index: 5; pointer-events: none;
-}
-
-/* ── BOTTOM NAV ── */
-.bottomnav {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 8px 20px 12px;
-  background: rgba(42,31,20,0.92);
-  backdrop-filter: blur(8px);
-  border-top: 1px solid rgba(196,149,106,0.2);
-}
-.nav-btn {
-  background: none; border: 1px solid rgba(196,149,106,0.3); cursor: pointer;
-  font-family: var(--font-sans); font-size: 12px; color: #a07050;
-  padding: 5px 16px; border-radius: 2px; transition: all 0.2s;
-}
-.nav-btn:hover { color: #c4956a; border-color: #c4956a; }
-.nav-btn:disabled { opacity: 0.25; cursor: default; }
-.nav-btn:disabled:hover { color: #a07050; border-color: rgba(196,149,106,0.3); }
-.page-indicator { font-family: var(--font-sans); font-size: 11px; color: #7a5a3a; font-weight: 300; }
-
-/* ── TOC OVERLAY ── */
-.toc-overlay {
-  display: none; position: fixed; inset: 0; z-index: 300;
-  background: rgba(0,0,0,0.65); align-items: flex-start; justify-content: center; padding-top: 52px;
-}
-.toc-overlay.open { display: flex; }
-.toc-panel {
-  background: var(--paper); width: min(480px, 94vw);
-  max-height: 70vh; overflow-y: auto;
-  border-radius: 4px; padding: 24px 28px 28px;
-  box-shadow: 0 16px 60px rgba(0,0,0,0.5);
-}
-.toc-hdr {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--rule);
-}
-.toc-hdr-title { font-family: var(--font-sans); font-size: 11px; font-weight: 300; letter-spacing: 0.25em; color: var(--ink-light); text-transform: uppercase; }
-.toc-list { list-style: none; }
-.toc-item { display: flex; align-items: baseline; padding: 10px 0; border-bottom: 1px dotted var(--rule); cursor: pointer; transition: color 0.2s; }
-.toc-item:hover { color: var(--accent); }
-.toc-num { font-family: var(--font-sans); font-size: 11px; color: var(--accent-light); min-width: 28px; font-weight: 300; }
-.toc-name { font-size: 14px; font-weight: 400; flex: 1; }
-
-/* ── CONTENT STYLES ── */
-.cover { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; text-align: center; padding: 32px 20px; }
-.cover-spread { display: flex; min-height: 100%; }
-.cover-left { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px 20px; border-right: 1px solid var(--rule); }
-.cover-right { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 28px; }
-.author-intro { max-width: 260px; }
-.author-name { font-family: var(--font-sans); font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: 0.08em; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
-.author-bio { font-size: 13px; font-weight: 300; color: var(--ink-light); line-height: 2.1; margin: 0; }
-.cover-ornament { font-size: 28px; margin-bottom: 24px; opacity: 0.5; }
-.cover-subtitle { font-family: var(--font-sans); font-size: 10px; font-weight: 300; letter-spacing: 0.3em; color: var(--ink-light); text-transform: uppercase; margin-bottom: 14px; }
-.cover-title { font-size: clamp(22px, 4vw, 32px); font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; color: var(--ink); }
-.cover-rule { width: 40px; height: 2px; background: var(--accent-light); margin: 18px auto; }
-.cover-authors { font-family: var(--font-sans); font-size: 13px; color: var(--ink-light); line-height: 2; }
-.cover-authors strong { color: var(--ink); font-weight: 500; }
-.cover-desc { margin-top: 20px; font-size: 12px; font-weight: 300; color: var(--ink-light); line-height: 1.9; max-width: 240px; }
-.cover-start { margin-top: 28px; padding: 10px 24px; border: 1px solid var(--accent-light); border-radius: 2px; background: none; font-family: var(--font-sans); font-size: 12px; color: var(--accent); cursor: pointer; letter-spacing: 0.1em; transition: all 0.2s; }
-.cover-start:hover { background: var(--accent); color: white; border-color: var(--accent); }
-
-.toc-content { padding: 8px 0; }
-.toc-content .toc-title { font-size: 10px; font-weight: 300; letter-spacing: 0.25em; color: var(--ink-light); text-transform: uppercase; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
-
-.chap-header { margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
-.chap-num { font-family: var(--font-sans); font-size: 10px; font-weight: 300; letter-spacing: 0.2em; color: var(--accent-light); text-transform: uppercase; margin-bottom: 6px; }
-.chap-title { font-size: clamp(15px, 3vw, 20px); font-weight: 700; line-height: 1.4; }
-
-.dialogue { display: flex; flex-direction: column; }
-.turn { display: flex; padding: 14px 0; border-bottom: 1px solid var(--rule); gap: 10px; }
-.turn:last-child { border-bottom: none; }
-.turn.sky-turn { background: var(--sky-bg); margin: 0 -24px; padding: 14px 24px; }
-.turn.claude-turn { background: var(--claude-bg); margin: 0 -24px; padding: 14px 24px; }
-
-.speaker-col { width: 52px; flex-shrink: 0; padding-top: 2px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
-.speaker-avatar { font-size: 16px; line-height: 1; }
-.speaker-name { font-family: var(--font-sans); font-size: 9px; font-weight: 600; letter-spacing: 0.06em; line-height: 1.4; }
-.speaker-name.sky { color: var(--sky); }
-.speaker-name.claude { color: var(--accent); }
-.speaker-note { font-family: var(--font-sans); font-size: 8px; font-weight: 300; color: var(--ink-light); }
-
-.speech-col { flex: 1; }
-.speech { font-size: 13px; font-weight: 300; line-height: 1.9; color: var(--ink); }
-.speech p { margin-bottom: 10px; }
-.speech p:last-child { margin-bottom: 0; }
-.speech strong { font-weight: 600; }
-.speech em { font-style: italic; color: var(--ink-light); }
-
-.colophon { margin-top: 28px; padding-top: 20px; border-top: 2px solid var(--rule); text-align: center; }
-.colophon-label { font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.2em; color: var(--ink-light); margin-bottom: 12px; text-transform: uppercase; }
-.colophon-text { font-size: 12px; font-weight: 300; line-height: 2; color: var(--ink-light); max-width: 320px; margin: 0 auto; }
-.colophon-ornament { margin-top: 20px; font-size: 18px; opacity: 0.4; }
-
-/* ── FONT SIZE ── */
-.font-sm .speech { font-size: 11px; }
-.font-lg .speech { font-size: 15px; }
-
-/* ── DESKTOP TWO-PAGE ── */
-@media (min-width: 700px) {
-  .page-single { display: none; }
-  .spread { display: block; }
-}
-@media (max-width: 699px) {
-  .book { width: 96vw; height: calc(100vh - 88px); }
-  .spine { width: 16px; }
-  .spine-text { font-size: 7px; }
-  .cover-spread { flex-direction: column; }
-  .cover-left { border-right: none; border-bottom: 1px solid var(--rule); padding-bottom: 28px; }
-  .cover-right { padding-top: 28px; }
-}
+  @media (max-width: 760px) {
+    .wrap { grid-template-columns: 1fr; gap: 0; }
+    nav.toc { position: static; max-height: none; padding-top: 0; margin-bottom: 32px; }
+    .turn { flex-direction: column; gap: 4px; }
+    .who { flex: none; }
+  }
 </style>
 </head>
 <body>
-<div class="shell" id="shell">
+<div class="wrap">
 
-  <!-- TOP BAR -->
-  <div class="topbar">
-    <span class="topbar-title">미디어와 공론장</span>
-    <div class="topbar-controls">
-      <button class="btn-icon" id="btnFontDown">A−</button>
-      <button class="btn-icon" id="btnFontUp">A+</button>
-      <button class="btn-icon" id="btnDark">☾</button>
-      <button class="btn-icon" id="btnToc">☰</button>
-    </div>
-  </div>
+  <nav class="toc" aria-label="차례">
+    <h2>차례</h2>
+    <ol>
+      <li><a href="#ch1"><span class="n">1</span>구술성의 귀환인가</a></li>
+      <li><a href="#ch2"><span class="n">2</span>미디어의 영향력</a></li>
+      <li><a href="#ch3"><span class="n">3</span>분절된 광장들</a></li>
+      <li><a href="#ch4"><span class="n">4</span>필터버블이란 무엇인가</a></li>
+      <li><a href="#ch5"><span class="n">5</span>집단주의 문화와 온라인 커뮤니티</a></li>
+      <li><a href="#ch6"><span class="n">6</span>다음 아고라에서 아프리카TV까지</a></li>
+      <li><a href="#ch7"><span class="n">7</span>조선 주막, 백성의 광장</a></li>
+      <li><a href="#ch8"><span class="n">8</span>서원·향교, 엘리트의 광장</a></li>
+      <li><a href="#ch9"><span class="n">9</span>만민공동회에서 촛불까지</a></li>
+      <li><a href="#ch10"><span class="n">10</span>공론장의 재건은 가능할까</a></li>
+      <li><a href="#end"><span class="n">–</span>대담을 마치며</a></li>
+    </ol>
+  </nav>
 
-  <!-- BOOK STAGE -->
-  <div class="book-stage">
-    <div class="book" id="book">
-      <!-- SPINE -->
-      <div class="spine"><span class="spine-text">미디어와 공론장 · 하늘바다 · 클로드</span></div>
+  <main class="content">
 
-      <!-- PAGES WRAP -->
-      <div class="pages-wrap" id="pagesWrap">
-
-        <!-- MOBILE: SINGLE PAGE -->
-        <div class="page-single" id="pageSingle"></div>
-
-        <!-- DESKTOP: TWO-PAGE SPREAD -->
-        <div class="spread" id="spread">
-          <div class="page-left"><div class="page-inner" id="leftInner"></div></div>
-          <div class="crease"></div>
-          <div class="page-right"><div class="page-inner" id="rightInner"></div></div>
-          <!-- FLIP PANEL -->
-          <div class="flip-panel" id="flipPanel">
-            <div class="flip-front" id="flipFront"></div>
-            <div class="flip-back" id="flipBack"></div>
-          </div>
-        </div>
-
+    <header class="cover">
+      <div class="ornament">❦</div>
+      <p class="kicker">대담</p>
+      <h1>미디어와<br>공론장</h1>
+      <div class="rule"></div>
+      <p class="by">하늘바다 · 클로드</p>
+      <p class="cover-desc">유튜브의 시대는 공자와 소크라테스의 말이 돌아온 것인가, 아니면 전혀 새로운 무언가인가.</p>
+      <div class="controls">
+        <button id="fs-down" type="button" aria-label="글자 작게">가−</button>
+        <button id="fs-up" type="button" aria-label="글자 크게">가+</button>
       </div>
-    </div>
-  </div>
+    </header>
 
-  <!-- BOTTOM NAV -->
-  <div class="bottomnav">
-    <button class="nav-btn" id="btnPrev" disabled>‹ 이전</button>
-    <span class="page-indicator" id="pageIndicator"></span>
-    <button class="nav-btn" id="btnNext">다음 ›</button>
-  </div>
+    <section class="chapter" id="ch1">
+      <div class="chap-head"><span class="chap-no">제 1 장</span><h2>구술성의 귀환인가</h2></div>
+      <p class="epigraph">본격적인 텍스트 시대 이전, 공자·석가·소크라테스는 말로 사유를 전달했다. 유튜브의 등장은 그 시대의 귀환인가?</p>
+      <div class="turn sky"><div class="who">하늘바다<br><span style="font-weight:300">(이하 '바다')</span></div><div class="text"><p>생각해보면 본격적인 텍스트 시대 이전에 공자, 석가, 소크라테스 같은 사람들은 말로 자신의 생각을 전달하는 사람들이었잖아. 어쩌면 책이나 신문 위주의 텍스트 시대에서 이제 유튜브 시대가 열린 것은 다시 말의 시대가 돌아온 거라고 볼 수 있지 않을까?</p></div></div>
 
-</div>
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>흥미로운 관점인데, 부분적으로는 맞고 부분적으로는 다른 것 같아요.</p>
+        <p><strong>맞는 부분 — 구술성의 귀환이라는 측면에서요.</strong><br>미디어 이론가 마샬 맥루한이나 월터 옹(Walter Ong)은 이미 이걸 예견했어요. 옹은 TV·라디오 같은 전자 미디어가 "제2의 구술성(secondary orality)"을 만든다고 했는데, 유튜브는 그 정점에 가깝죠. 목소리, 표정, 톤, 리듬으로 설득하는 방식이 다시 중심이 된 건 사실입니다.</p>
+      </div></div>
 
-<!-- TOC OVERLAY -->
-<div class="toc-overlay" id="tocOverlay" onclick="closeToc()">
-  <div class="toc-panel" onclick="event.stopPropagation()">
-    <div class="toc-hdr">
-      <span class="toc-hdr-title">목차</span>
-      <button class="btn-icon" onclick="closeToc()">✕</button>
-    </div>
-    <ul class="toc-list" id="tocList"></ul>
-  </div>
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>다른 부분 — 하지만 결정적인 차이가 있어요.</strong><br>공자·소크라테스의 말은 쌍방향 대화였어요. 제자가 반박하고, 스승이 수정하고, 함께 생각이 다듬어졌죠. 소크라테스의 산파술이 대표적이고요.<br>유튜브의 말은 단방향 퍼포먼스에 가깝습니다. 댓글이 있긴 하지만 크리에이터와 시청자의 관계는 본질적으로 비대칭적이에요. 오히려 텍스트 시대보다 더 일방적일 수 있죠.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>또 다른 차이 — 몸과의 관계예요.</strong><br>고대의 구술은 같은 공간에서 이루어졌어요. 아테네 광장, 기원정사의 숲. 말하는 사람의 몸이 거기 있었고, 듣는 사람도 거기 있었죠. 유튜브의 말은 몸이 분리된 채 편집되고 알고리즘으로 유통돼요.</p>
+        <p>그래서 제가 보기엔 — 유튜브 시대는 "말의 시대의 귀환"이라기보다 <em>말의 형식을 빌린 새로운 무언가</em>에 가까운 것 같아요. 구술의 감각적 친밀함과 텍스트의 대량 복제성이 합쳐진, 역사에 없던 형태요.</p>
+        <p>어떻게 생각하세요? 혹시 이 관점에서 특히 관심 있는 부분이 있나요 — 철학적 측면인지, 미디어 영향력 측면인지?</p>
+      </div></div>
+    </section>
+
+    <section class="chapter" id="ch2">
+      <div class="chap-head"><span class="chap-no">제 2 장</span><h2>미디어의 영향력</h2></div>
+      <p class="epigraph">텍스트는 논증을 요구하고, 영상은 인상을 요구한다. 닐 포스트먼의 경고는 유튜브 시대에도 유효한가?</p>
+      <div class="turn sky"><div class="who">바다</div><div class="text"><p>미디어의 영향력 측면에서 더 얘기해줘.</p></div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>그러면 핵심적인 긴장 관계가 하나 있어요.</p>
+        <p><strong>텍스트가 만든 것</strong><br>인쇄술 이후 텍스트는 "느린 사고"를 훈련시켰어요. 책을 읽으면 멈추고, 되돌아가고, 비교하고, 메모할 수 있죠. 계몽주의, 과학혁명, 민주주의 이념의 확산이 모두 이 느린 사고와 연결돼 있다는 주장이 있어요. 닐 포스트먼이 《Amusing Ourselves to Death》에서 한 얘기인데 — 인쇄 문화는 논증을 요구하고, 영상 문화는 인상을 요구한다고요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>유튜브(영상+말)가 바꾸는 것</strong><br>말과 영상은 감정과 직관에 훨씬 빠르게 닿아요.<br>장점은 — 진입장벽이 낮아져서 지식의 민주화가 일어난 측면이 있어요.<br>위험은 — 설득의 메커니즘이 논리에서 신뢰감·카리스마·편집으로 이동했어요. 소크라테스가 그토록 경계했던 소피스트의 문제가 알고리즘을 타고 대규모로 재현되는 거예요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>그리고 알고리즘이 더하는 것</strong><br>고대의 말은 광장에서 자연스럽게 경쟁했어요. 유튜브는 "더 오래 보게 만드는 말"을 인위적으로 증폭시켜요. 자극적이고, 감정적이고, 결론이 단순한 콘텐츠가 구조적으로 유리하죠. 이건 고대 구술 문화에도, 텍스트 문화에도 없던 압력이에요.</p>
+        <p>결국 핵심 질문은 — 우리가 영상·말의 시대에 텍스트가 훈련시켰던 "논증을 요구하는 능력"을 유지할 수 있느냐인 것 같아요. 지금은 그게 점점 어려워지는 방향으로 가고 있고요.</p>
+      </div></div>
+    </section>
+
+    <section class="chapter" id="ch3">
+      <div class="chap-head"><span class="chap-no">제 3 장</span><h2>분절된 광장들</h2></div>
+      <p class="epigraph">유튜브는 온라인 광장인가? 수백만 개의 분리된 방인가?</p>
+      <div class="turn sky"><div class="who">바다</div><div class="text"><p>유튜브도 일종의 온라인 광장이라고 볼 수 있는 거지? 다만 청중들은 댓글 혹은 SNS나 커뮤 글로만 반응할 수 있는.</p></div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>맞아요, 그런데 "광장"이라는 비유를 좀 더 눌러보면 중요한 차이가 드러나요.</p>
+        <p><strong>고대 광장과 같은 점</strong><br>누구나 모이고, 다양한 목소리가 경쟁하고, 청중의 반응이 즉각적으로 영향을 미친다는 구조는 비슷해요.</p>
+        <p><strong>결정적으로 다른 점</strong><br>고대 광장은 같은 공간에 있는 사람들이 같은 말을 들었어요. 소크라테스가 광장에서 말하면 거기 있는 모두가 동일한 내용을 들었죠. 그래서 공통의 현실 위에서 논쟁이 가능했어요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>유튜브는 알고리즘이 사람마다 다른 광장을 배정해줘요. 옆 사람과 나는 같은 플랫폼에 있지만 완전히 다른 세계를 보고 있을 수 있죠. 이게 <em>필터버블</em> 문제인데 — 광장처럼 보이지만 실제로는 <em>수백만 개의 분리된 방</em>에 가깝다는 거예요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>댓글·SNS 반응의 성격도 흥미로워요</strong><br>청중이 반응할 수 있다는 점에서 쌍방향처럼 보이지만, 실제로는 크리에이터에게 닿는 반응과 다른 청중에게 닿는 반응이 분리돼 있어요. 광장에서 누군가 반박하면 모두가 듣지만, 댓글은 크리에이터가 무시하면 그만이고 알고리즘이 묻어버릴 수도 있죠.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>오히려 댓글과 SNS 반응은 또 다른 말의 공간을 파생시키는 역할을 해요. 유튜브 영상 하나가 커뮤 글을 낳고, 그게 다시 반응 영상을 낳고 — 광장이 아니라 <em>서로 연결된 광장들의 네트워크</em>에 가까운 것 같아요.</p>
+        <p>그래서 유튜브를 광장으로 보는 건 맞는데, 단일한 광장이 아니라 <em>알고리즘이 설계한 분절된 광장들</em>이라는 게 핵심인 것 같아요.</p>
+      </div></div>
+    </section>
+
+    <section class="chapter" id="ch4">
+      <div class="chap-head"><span class="chap-no">제 4 장</span><h2>필터버블이란 무엇인가</h2></div>
+      <p class="epigraph">엘리 프레이저가 2011년 경고한 개념 — 우리는 이미 비눗방울 안에 갇혀 있는가?</p>
+      <div class="turn sky"><div class="who">바다</div><div class="text"><p>필터버블은 무슨 말이야?</p></div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>쉽게 말하면 이래요.</p>
+        <p>유튜브나 SNS 알고리즘은 내가 좋아할 만한 것만 보여줘요. 내가 A라는 주장의 영상을 즐겨 보면, 알고리즘은 계속 A와 비슷한 영상을 추천하죠. 그러다 보면 나는 A를 반박하는 목소리를 거의 접하지 못하게 돼요.</p>
+        <p>마치 <em>비눗방울(bubble) 안에 갇힌 것처럼</em> 나와 비슷한 생각만 계속 보이는 거예요. 그 안에 있으면 세상이 다 나와 같은 생각인 줄 알게 되고요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>예를 들면 — 어떤 사람이 특정 정치 성향의 유튜브를 자주 보면, 알고리즘은 반대 성향의 영상은 거의 안 보여주고 비슷한 성향의 것만 계속 추천해요. 그 사람 눈에는 "세상 모두가 내 생각에 동의하는 것처럼" 보이게 되죠.</p>
+        <p>이게 왜 문제냐면 — 광장에서라면 다른 목소리를 자연스럽게 접했을 텐데, 유튜브에서는 그 기회 자체가 알고리즘에 의해 차단되는 거예요. 내가 선택한 게 아니라 플랫폼이 나도 모르게 걸러준 거라는 점이 핵심이에요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>이 개념을 처음 만든 사람은 엘리 프레이저(Eli Pariser)라는 미국의 인터넷 활동가예요.</p>
+        <p>2011년에 《The Filter Bubble》이라는 책을 쓰면서 이 개념을 처음 대중에게 알렸어요. 구글, 페이스북 같은 플랫폼이 개인화 알고리즘을 본격적으로 쓰기 시작할 때였는데, 그게 민주주의에 어떤 영향을 미칠지 경고한 거죠.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>그가 유명해진 계기 중 하나는 TED 강연이었는데 — 자신의 페이스북 피드에서 보수 성향 친구들의 글이 어느 순간부터 사라졌다는 걸 발견한 경험을 얘기했어요. 자기도 모르는 사이에 알고리즘이 걸러버린 거였죠.</p>
+        <p>유튜브가 지금처럼 커지기 전에 이미 이 문제를 짚었다는 점에서 꽤 선구적인 개념이에요.</p>
+      </div></div>
+    </section>
+
+    <section class="chapter" id="ch5">
+      <div class="chap-head"><span class="chap-no">제 5 장</span><h2>집단주의 문화와 온라인 커뮤니티</h2></div>
+      <p class="epigraph">다음 카페, 네이버 밴드, 동호회 — 개인화 알고리즘 이전, 한국의 초기 인터넷은 왜 커뮤니티 중심이었는가?</p>
+      <div class="turn sky"><div class="who">바다</div><div class="text"><p>지금은 한국도 개인화된 SNS를 주로 사용하는데, 옛날엔 온라인 동호회, 카페 서비스를 제공하는 커뮤니티 사이트가 인기를 끌었어. 이는 한국의 집단주의 문화와 관계가 있을까?</p></div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>흥미로운 연결이에요. 꽤 설득력 있는 부분이 있어요.</p>
+        <p><strong>연결되는 측면</strong><br>한국의 집단주의 문화는 "나"보다 "우리"를 중심으로 정체성을 형성하는 경향이 있잖아요. 다음 카페, 네이버 밴드 같은 동호회 커뮤니티는 그 구조와 잘 맞았어요. 공통 관심사를 가진 집단에 소속되고, 그 안에서 정보를 공유하고, 멤버십 의식이 생기는 방식이요. 개인이 콘텐츠를 올리는 게 아니라 <em>커뮤니티가 주체</em>가 되는 구조였죠.</p>
+        <p>반면 초기 서구 인터넷 문화는 상대적으로 개인 블로그, 개인 홈페이지 중심이었어요. 개인이 자기 공간을 갖는 형태요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>그런데 조심해야 할 부분도 있어요</strong><br>기술적·경제적 요인도 컸거든요. 당시 네이버와 다음이 카페 서비스를 무료로 강력하게 밀었고, 한국의 초고속 인터넷 보급률이 세계 최고 수준이었어요. 플랫폼이 그 방향으로 유도한 측면도 있죠.</p>
+        <p>그리고 지금 한국에서 개인화된 SNS가 주류가 된 걸 보면 — 집단주의 문화가 약해진 건지, 아니면 알고리즘과 스마트폰이라는 기술적 변화가 문화를 바꾼 건지 질문이 생겨요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>집단주의 문화가 카페·동호회 형태와 잘 맞았던 건 사실이지만, 그게 원인이라기보다 <em>플랫폼 설계와 문화가 서로 맞아떨어진 것</em>에 가까운 것 같아요. 지금 개인화 SNS로의 전환은 문화보다 기술이 더 강하게 끌고 간 변화일 수 있고요.</p>
+      </div></div>
+    </section>
+
+    <section class="chapter" id="ch6">
+      <div class="chap-head"><span class="chap-no">제 6 장</span><h2>다음 아고라에서 아프리카TV까지</h2></div>
+      <p class="epigraph">2000년대 중후반, 한국 온라인 공론의 전성기 — 그리고 2008년 촛불집회.</p>
+      <div class="turn sky"><div class="who">바다</div><div class="text"><p>한국 공론장의 역사를 말할 때 아고라, 시사 블로그, 아프리카TV도 이야기하고 싶어. 블로그랑 아프리카TV를 공론장으로 볼 수 있는지는 의문이지만, '다음 아고라'는 확실히 공론장이었던 것 같아.</p></div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>정말 중요한 지점을 짚으셨어요. 계보에서 빠진 고리들이에요.</p>
+        <p><strong>다음 아고라</strong><br>가장 명확한 공론장이죠. 2008년 촛불집회의 실질적인 온라인 진원지였어요. 광우병 관련 청원이 수백만 서명을 모으고, 거기서 형성된 여론이 오프라인 집회로 이어졌으니까요. 구조 자체가 토론·청원·서명을 위해 설계된 공간이었다는 점에서 처음부터 공론장을 의도한 플랫폼이었어요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>시사 블로거</strong><br>개인 블로그 자체는 공론장이라기보다 <em>발언대</em>에 가까워요. 그런데 당시 시사 블로거들이 특별했던 건 블로거 네트워크, 트랙백, 댓글로 서로 연결되면서 집합적으로 공론을 형성했다는 점이에요. 개별 블로그는 발언대지만 그 네트워크 전체가 공론장이었던 거죠.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>아프리카TV</strong><br>시사 BJ들이 실시간으로 뉴스를 분석하고 시청자와 채팅으로 반응을 주고받는 구조는 쌍방향성 면에서 유튜브보다 오히려 앞섰어요. 지금 유튜브 정치 채널의 원형이 아프리카TV 시사 BJ 문화에서 나왔다고 볼 수 있죠. 다만 별풍선 경제와 결합되면서 자극적인 방향으로 흐르는 압력이 있었고, 그게 나중에 유튜브 알고리즘 문제와 같은 구조적 왜곡으로 이어졌어요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>2008년 촛불집회가 흥미로운 건 다음 아고라·블로그·아프리카TV가 온라인에서 공론을 형성하고, 그게 오프라인 광장으로 폭발한 순간이었다는 거예요. 온라인과 오프라인 공론장이 처음으로 강하게 결합한 사례로 볼 수 있어요.</p>
+      </div></div>
+    </section>
+
+    <section class="chapter" id="ch7">
+      <div class="chap-head"><span class="chap-no">제 7 장</span><h2>조선 주막, 백성의 광장</h2></div>
+      <p class="epigraph">알고리즘도, 플랫폼도 없이 — 그냥 같은 공간에 있었다는 것만으로 가능했던 공론장.</p>
+      <div class="turn sky"><div class="who">바다</div><div class="text"><p>시대를 좀 많이 거슬러 올라가서, 옛날 조선시대 주막도 백성들 사이의 공론장으로 볼 수 있을까?</p></div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>충분히 볼 수 있어요. 오히려 꽤 흥미로운 비교예요.</p>
+        <p><strong>주막이 공론장으로 기능했던 측면</strong><br>주막은 신분과 지역을 넘어 사람들이 섞이는 몇 안 되는 공간이었어요. 장돌뱅이, 나그네, 농민, 하급 관리가 같은 공간에서 술을 마시며 이야기를 나눴죠. 과거 시험 결과, 세금 문제, 탐관오리 얘기 같은 것들이 오갔을 거예요. 유언비어와 민심이 퍼지는 통로이기도 했고요.<br>실제로 조선 조정이 주막에서 도는 말을 민심의 척도로 여겼다는 기록도 있어요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>그런데 한계도 있었어요</strong><br>일단 여성은 거의 배제된 공간이었고, 문자를 아는 사람과 모르는 사람의 정보 격차가 컸어요. 논의가 축적되거나 확산되는 구조가 없었기 때문에 — 그날 그 자리에서 끝나는 경우가 많았죠. 공론이 형성되더라도 그것이 권력에 전달되거나 변화를 만드는 채널이 없었고요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>비교하면 재미있는 지점이 있어요</strong><br>주막 → 광장 → 신문·라디오 → TV → 인터넷 커뮤니티·아고라·블로그·아프리카TV → 유튜브·SNS<br>이렇게 보면 공론장의 역사가 결국 <em>누가 말할 수 있고, 누가 들을 수 있고, 얼마나 멀리 퍼지는가</em>의 변화예요. 주막은 범위가 좁은 대신 쌍방향이었고, 유튜브는 범위가 넓은 대신 구조적으로 왜곡돼 있죠.</p>
+        <p>어떻게 보면 주막이 가졌던 자연스러운 쌍방향성과 신분을 넘는 혼합은 오히려 지금 우리가 잃어버린 것에 가까운 것 같아요.</p>
+      </div></div>
+    </section>
+
+    <section class="chapter" id="ch8">
+      <div class="chap-head"><span class="chap-no">제 8 장</span><h2>서원·향교, 엘리트의 광장</h2></div>
+      <p class="epigraph">주막이 기층 민심의 통로였다면, 서원·향교·유향소는 그것을 정치적 압력으로 전환했다. 조선의 제도화된 공론장.</p>
+      <div class="turn sky"><div class="who">바다</div><div class="text"><p>주막이 당대 기층 민중의 여론을 들을 수 있는 역할을 했다면, 지배층이 구성원인 서원, 향교, 유향소는 공론장으로서 실질적으로 정치에 영향을 끼쳤잖아. 성균관도. 관직이 없는 일반 선비도 참여했다는 점에서 당대를 감안하면 꽤 선진적인 면이 있었다고 볼 수 있지 않을까? 그게 근대 이후로 넘어가면 신문과 방송 뉴스로 모습을 드러내는 언론일까?</p></div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>서원·향교·유향소가 공론장으로서 특별한 이유</strong><br>단순히 엘리트들의 모임이 아니라 <em>제도화된</em> 공론장이었다는 점이 핵심이에요. 의견이 집단적 의사로 수렴되고, 상소나 공론의 형태로 중앙 권력에 전달되는 채널이 있었죠. 주막이 민심의 반영이었다면, 이쪽은 민심을 <em>정치적 압력으로 전환</em>하는 기능을 했어요.</p>
+        <p>흥선대원군이 서원 철폐를 추진했다는 것 자체가 그 정치적 실효성을 증명하죠.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>선진성이라는 평가에 대해</strong><br>동의하는 부분이 있어요. 권력을 가진 자가 아니라 <em>지식과 명분을 가진 자</em>에게도 발언권을 준다는 의미거든요. 하버마스가 말한 18세기 커피하우스·살롱의 공론장보다 앞선 시기에 비슷한 구조를 갖고 있었어요. 물론 성별·신분의 장벽은 분명한 한계고요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>근대 언론으로의 연결</strong><br>권력 외부에서 권력을 비판하고, 집단적 의견을 형성하며, 정치에 실질적 압력을 가한다는 구조가 같아요. 다만 서원·향교는 <em>동질적 집단</em> 내부의 공론이었고, 근대 언론은 불특정 다수를 향해 열려 있다는 차이가 있어요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>흐름을 이렇게 볼 수 있어요: 주막(기층 민심 반영) → 서원·향교(엘리트 공론의 정치화) → 근대 신문·방송(대중 공론) → 인터넷 카페·아고라·블로그·아프리카TV(온라인 공론의 전성기) → 유튜브·SNS(파편화된 공론)</p>
+        <p>아이러니하게도 참여자가 넓어질수록 공론의 정치적 응집력은 오히려 약해지는 경향이 있어요. 서원은 좁았지만 강했고, 유튜브는 넓지만 파편화돼 있죠.</p>
+      </div></div>
+    </section>
+
+    <section class="chapter" id="ch9">
+      <div class="chap-head"><span class="chap-no">제 9 장</span><h2>만민공동회에서 촛불까지</h2></div>
+      <p class="epigraph">1898년 광장에서 2008년 광장으로 — 몸이 거기 있다는 것 자체가 발언이 된다.</p>
+      <div class="turn sky"><div class="who">바다</div><div class="text"><p>독립협회의 만민공동회가 2008년 촛불집회 이후 각종 집회에서 시민 발언으로 계보를 이어가고 있는 것 같아. 이 이야기도 덧붙이고 싶어.</p></div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>아주 자연스럽게 연결돼요. 오히려 이 계보가 들어가면 한국 공론장의 흐름이 훨씬 입체적으로 보여요.</p>
+        <p>만민공동회(1898)는 조선 역사상 최초로 신분과 관계없이 누구나 광장에 나와 발언할 수 있었던 자리예요. 백정, 상인, 여성까지 참여했고, 연사가 즉석에서 발언하면 청중이 호응하는 구조였죠. 서원·향교가 제도 안의 공론이었다면 만민공동회는 제도 밖, 거리의 공론이었어요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>그게 100년을 건너 2008년 촛불집회에서 다시 나타나요. 누구나 무대에 올라 발언하는 자유발언대 형식이 만민공동회와 구조적으로 거의 같아요. 이후 보수·진보 막론하고 대규모 집회에서 시민 발언이 자리잡은 것도 그 연장선이고요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>흥미로운 건 만민공동회와 촛불집회 사이에 공통점이 하나 더 있어요 — 둘 다 기존 제도적 채널이 막혔다고 느낀 시민들이 몸을 광장으로 가져온 방식이었다는 거예요.</p>
+        <p>주막(기층 민심) → 서원·향교(제도화된 엘리트 공론) → 만민공동회(최초의 신분 초월 광장 공론) → 근대 신문·방송(대중 공론) → 인터넷 카페·아고라·블로그·아프리카TV(온라인 공론의 전성기) → 촛불집회(온·오프 결합) → 유튜브·SNS(파편화된 공론)</p>
+        <p>디지털 공론이 아무리 발달해도 결정적인 순간에 사람들이 다시 광장으로 나오는 이유가 거기 있는 것 같아요. 몸이 거기 있다는 것 자체가 발언이 되는 거죠.</p>
+      </div></div>
+
+      <div class="turn sky"><div class="who">바다</div><div class="text"><p>그러고 보면 X가 트위터라는 이름으로 출발하던 초창기에는 창업자가 민주주의 공론장을 만들려는 의도가 있었던 거 같은데 맞아?</p></div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>네, 맞아요! 기억이 정확해요.</p>
+        <p>트위터 공동창업자 잭 도시가 처음 트위터를 구상할 때 단순한 SNS가 아니라 공개적인 대화의 장을 만들겠다는 이상주의적 비전이 있었어요. "세계의 공론장(global town square)"이라는 표현을 직접 쓰기도 했고요.</p>
+        <p>실제로 2010년대 초 아랍의 봄 때 트위터가 민주화 운동의 도구로 쓰이면서 그 비전이 현실이 되는 것처럼 보이기도 했어요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>아이러니한 반전</strong><br>일론 머스크가 트위터를 인수할 때 내세운 명분도 똑같이 "표현의 자유, 공론장 복원"이었어요. 잭 도시가 너무 검열을 많이 한다고 비판하면서요.</p>
+        <p>그런데 막상 인수 후에는 광고주 이탈, 극단적 콘텐츠 확산 등으로 오히려 공론장으로서의 신뢰가 떨어졌다는 평가가 많죠. 잭 도시가 머스크 인수를 처음엔 지지했다가 나중에 공개적으로 비판한 것도 그런 맥락이고요. 창업자의 이상 → 현실의 광고 비즈니스 → 머스크의 인수 → 다시 이상을 내세웠지만 혼란으로 귀결된, 꽤 드라마틱한 역사예요.</p>
+      </div></div>
+
+      <div class="turn sky"><div class="who">바다</div><div class="text"><p>근데 한국에서는 일론 머스크의 정치 성향과는 상관없이 X는 뭔가 정치적으로 진보적인 매체로 여겨져. 비교적 최근 한국의 정치 격변 상황에서도 그런 분위기가 영향을 미쳤고.</p></div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>맞아요, 되게 흥미로운 현상이에요.</p>
+        <p><strong>왜 한국에서 X가 진보적으로 여겨지냐면</strong><br>한국 트위터는 페미니즘·인권·노동 이슈에 민감한 20~30대가 주류를 형성해왔어요. 이게 오랫동안 누적되면서 플랫폼 자체의 이미지가 굳어진 거죠. 일론 머스크가 어떤 성향이든 이미 한국 내 이용자 문화가 그 방향으로 자리잡혀 있으니까요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>2024년 계엄 사태 때</strong><br>실제로 작년 계엄 사태 당시 X가 굉장히 중요한 역할을 했죠. 새벽에 갑자기 터진 사건이라 기존 언론이 빠르게 대응하기 어려운 상황에서 X를 통해 실시간으로 정보가 퍼지고, 국회로 시민들이 모이는 데도 영향을 미쳤고요.</p>
+        <p>결국 플랫폼은 그릇이고, 그 안에 어떤 사람들이 모이느냐가 문화를 결정한다는 걸 잘 보여주는 사례인 것 같아요.</p>
+      </div></div>
+    </section>
+
+    <section class="chapter" id="ch10">
+      <div class="chap-head"><span class="chap-no">제 10 장</span><h2>공론장의 재건은 가능할까</h2></div>
+      <p class="epigraph">파편화된 미디어 환경에서 공론장의 재건은 가능한가. 그 조건과 한계를 묻다.</p>
+      <div class="turn sky"><div class="who">바다</div><div class="text"><p>라디오나 공중파 방송은 비록 일방향이었지만 공론이 이루어질 수 있는 공간을 마련했어. 그들도 KBS, MBC, SBS 뉴스는 같이 봤지. 하지만 지금은 TV 뉴스도 MBC와 종편으로 갈라졌어. 이처럼 파편화된 시대에 다시 공론을 위한 공간을 마련할 가능성이 있을까?</p></div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p>굉장히 중요한 질문인데, 솔직히 말하면 낙관하기 어려운 측면이 많아요.</p>
+        <p><strong>왜 공론장이 가능했나 — 그 조건을 먼저 보면</strong><br>KBS·MBC·SBS가 공통 기반이 될 수 있었던 건 단순히 채널이 적어서가 아니에요. 선택지가 제한된 기술적 환경 속에서 같은 정보를 같은 시간에 소비하는 동시성이 있었어요. 저녁 9시 뉴스를 온 가족이 같이 보는 문화요. 그게 최소한의 공통 현실을 만들었죠.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>지금 그 조건이 구조적으로 무너졌어요</strong><br>단순히 매체가 많아진 게 아니라, 알고리즘이 사람마다 다른 현실을 배정하고, 플랫폼들이 그 파편화로 돈을 버는 구조예요. 공론장을 만드는 게 플랫폼의 이해관계와 정반대에 있는 거죠.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>가능성을 찾는다면</strong><br>공영방송 강화 — 그런데 한국에선 공영방송 자체가 이미 신뢰를 잃고 정치적으로 논란이 많아서 쉽지 않죠.<br>플랫폼 규제 — 알고리즘의 파편화 효과를 법으로 제어하자는 논의가 유럽을 중심으로 있어요. 그런데 표현의 자유와 충돌하는 문제가 있고요.<br>미디어 리터러시 교육 — 개인이 필터버블을 스스로 인식하고 벗어나게 하자는 접근인데, 현실적으로 효과가 제한적이에요.</p>
+      </div></div>
+
+      <div class="turn claude"><div class="who">클로드</div><div class="text">
+        <p><strong>그런데 근본적인 문제가 있어요</strong><br>공론장은 기술의 문제이기 전에 "다른 생각을 가진 사람과 같은 현실을 공유하겠다는 의지"의 문제예요. 지금은 그 의지 자체가 약해지고 있는 것 같아요. 불편한 목소리를 굳이 들을 이유가 없는 환경이 됐으니까요.</p>
+        <p>어쩌면 지금 필요한 건 새로운 공론장을 설계하는 것보다, 왜 우리가 다른 목소리를 들어야 하는가에 대한 사회적 합의를 다시 만드는 일일 수 있어요. 기술이 해결할 수 있는 문제가 아니라는 점에서 더 어렵고요.</p>
+      </div></div>
+    </section>
+
+    <section class="chapter colophon" id="end">
+      <div class="colophon-label">대담을 마치며</div>
+      <p>주막(기층 민심) → 서원·향교(제도화된 엘리트 공론) → 만민공동회(최초의 신분 초월 광장 공론)<br>→ 근대 신문·방송(대중 공론) → 인터넷 카페·커뮤니티(집단주의적 온라인 공론)<br>→ 다음 아고라·블로그·아프리카TV(온라인 공론의 전성기)<br>→ 촛불집회(온·오프 결합) → X·유튜브·SNS(파편화, 그러나 위기 시 결집)<br><br>결국 "누가 말할 수 있고, 누가 들을 수 있고, 얼마나 멀리 퍼지는가"의 변화다.</p>
+      <div class="ornament">❧</div>
+    </section>
+
+    <p class="note">원문은 하늘바다와 클로드의 대담입니다. 글 내용은 원문 그대로 옮겼고, 형식만 세로 읽기 페이지로 바꿨습니다.</p>
+  </main>
 </div>
 
 <script>
-// ── CONTENT DATA ──
-const PAGES = [
-  // 0: cover
-  { id: 'cover', html: `
-    <div class="cover">
-      <div class="cover-ornament">❦</div>
-      <div class="cover-subtitle">대담</div>
-      <h1 class="cover-title">미디어와<br>공론장</h1>
-      <div class="cover-rule"></div>
-      <div class="cover-authors"><strong>하늘바다</strong> &nbsp;·&nbsp; <strong>클로드</strong></div>
-      <p class="cover-desc">유튜브의 시대는 공자와 소크라테스의 말이 돌아온 것인가, 아니면 전혀 새로운 무언가인가.</p>
-      <button class="cover-start" data-goto="1">읽기 시작하기 →</button>
-    </div>` },
-
-  // 1: toc
-  { id: 'toc', html: `
-    <div class="toc-content">
-      <div class="toc-title">목차</div>
-      <ul class="toc-list">
-        <li class="toc-item" data-goto="2"><span class="toc-num">1</span><span class="toc-name">구술성의 귀환인가</span></li>
-        <li class="toc-item" data-goto="6"><span class="toc-num">2</span><span class="toc-name">미디어의 영향력</span></li>
-        <li class="toc-item" data-goto="10"><span class="toc-num">3</span><span class="toc-name">분절된 광장들</span></li>
-        <li class="toc-item" data-goto="15"><span class="toc-num">4</span><span class="toc-name">필터버블이란 무엇인가</span></li>
-        <li class="toc-item" data-goto="20"><span class="toc-num">5</span><span class="toc-name">집단주의 문화와 온라인 커뮤니티</span></li>
-        <li class="toc-item" data-goto="24"><span class="toc-num">6</span><span class="toc-name">다음 아고라에서 아프리카TV까지</span></li>
-        <li class="toc-item" data-goto="29"><span class="toc-num">7</span><span class="toc-name">조선 주막, 백성의 광장</span></li>
-        <li class="toc-item" data-goto="33"><span class="toc-num">8</span><span class="toc-name">서원·향교, 엘리트의 광장</span></li>
-        <li class="toc-item" data-goto="38"><span class="toc-num">9</span><span class="toc-name">만민공동회에서 촛불까지</span></li>
-        <li class="toc-item" data-goto="48"><span class="toc-num">10</span><span class="toc-name">공론장의 재건은 가능할까</span></li>
-      </ul>
-    </div>` },
-
-  // 2~4: ch1
-  { id: 'ch1-open', html: `
-    <div class="chap-header"><div class="chap-num">제 1 장</div><h2 class="chap-title">구술성의 귀환인가</h2></div>
-    <div class="chap-intro" style="margin-bottom:24px">
-      <p class="speech" style="font-size:13px;font-weight:300;line-height:1.9;color:var(--ink-light);font-style:italic">본격적인 텍스트 시대 이전, 공자·석가·소크라테스는 말로 사유를 전달했다. 유튜브의 등장은 그 시대의 귀환인가?</p>
-    </div>
-    <div class="dialogue">
-      <div class="turn sky-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🙂</span><span class="speaker-name sky">하늘바다</span><span class="speaker-note">(이하 '바다')</span></div>
-        <div class="speech-col"><div class="speech"><p>생각해보면 본격적인 텍스트 시대 이전에 공자, 석가, 소크라테스 같은 사람들은 말로 자신의 생각을 전달하는 사람들이었잖아. 어쩌면 책이나 신문 위주의 텍스트 시대에서 이제 유튜브 시대가 열린 것은 다시 말의 시대가 돌아온 거라고 볼 수 있지 않을까?</p></div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch1-a1', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 1 장 · 구술성의 귀환인가</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>흥미로운 관점인데, 부분적으로는 맞고 부분적으로는 다른 것 같아요.</p>
-          <p><strong>맞는 부분 — 구술성의 귀환이라는 측면에서요.</strong><br>미디어 이론가 마샬 맥루한이나 월터 옹(Walter Ong)은 이미 이걸 예견했어요. 옹은 TV·라디오 같은 전자 미디어가 "제2의 구술성(secondary orality)"을 만든다고 했는데, 유튜브는 그 정점에 가깝죠. 목소리, 표정, 톤, 리듬으로 설득하는 방식이 다시 중심이 된 건 사실입니다.</p>
-          </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch1-a1b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 1 장 · 구술성의 귀환인가</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>다른 부분 — 하지만 결정적인 차이가 있어요.</strong><br>공자·소크라테스의 말은 쌍방향 대화였어요. 제자가 반박하고, 스승이 수정하고, 함께 생각이 다듬어졌죠. 소크라테스의 산파술이 대표적이고요.<br>유튜브의 말은 단방향 퍼포먼스에 가깝습니다. 댓글이 있긴 하지만 크리에이터와 시청자의 관계는 본질적으로 비대칭적이에요. 오히려 텍스트 시대보다 더 일방적일 수 있죠.</p>
-          </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch1-a2', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 1 장 · 구술성의 귀환인가</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>또 다른 차이 — 몸과의 관계예요.</strong><br>고대의 구술은 같은 공간에서 이루어졌어요. 아테네 광장, 기원정사의 숲. 말하는 사람의 몸이 거기 있었고, 듣는 사람도 거기 있었죠. 유튜브의 말은 몸이 분리된 채 편집되고 알고리즘으로 유통돼요.</p>
-          <p>그래서 제가 보기엔 — 유튜브 시대는 "말의 시대의 귀환"이라기보다 <em>말의 형식을 빌린 새로운 무언가</em>에 가까운 것 같아요. 구술의 감각적 친밀함과 텍스트의 대량 복제성이 합쳐진, 역사에 없던 형태요.</p>
-          <p>어떻게 생각하세요? 혹시 이 관점에서 특히 관심 있는 부분이 있나요 — 철학적 측면인지, 미디어 영향력 측면인지?</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  // 5~7: ch2
-  { id: 'ch2-open', html: `
-    <div class="chap-header"><div class="chap-num">제 2 장</div><h2 class="chap-title">미디어의 영향력</h2></div>
-    <div class="chap-intro" style="margin-bottom:24px">
-      <p class="speech" style="font-size:13px;font-weight:300;line-height:1.9;color:var(--ink-light);font-style:italic">텍스트는 논증을 요구하고, 영상은 인상을 요구한다. 닐 포스트먼의 경고는 유튜브 시대에도 유효한가?</p>
-    </div>
-    <div class="dialogue">
-      <div class="turn sky-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🙂</span><span class="speaker-name sky">바다</span></div>
-        <div class="speech-col"><div class="speech"><p>미디어의 영향력 측면에서 더 얘기해줘.</p></div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch2-a1', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 2 장 · 미디어의 영향력</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>그러면 핵심적인 긴장 관계가 하나 있어요.</p>
-          <p><strong>텍스트가 만든 것</strong><br>인쇄술 이후 텍스트는 "느린 사고"를 훈련시켰어요. 책을 읽으면 멈추고, 되돌아가고, 비교하고, 메모할 수 있죠. 계몽주의, 과학혁명, 민주주의 이념의 확산이 모두 이 느린 사고와 연결돼 있다는 주장이 있어요. 닐 포스트먼이 《Amusing Ourselves to Death》에서 한 얘기인데 — 인쇄 문화는 논증을 요구하고, 영상 문화는 인상을 요구한다고요.</p>
-          </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch2-a1b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 2 장 · 미디어의 영향력</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>유튜브(영상+말)가 바꾸는 것</strong><br>말과 영상은 감정과 직관에 훨씬 빠르게 닿아요.<br>장점은 — 진입장벽이 낮아져서 지식의 민주화가 일어난 측면이 있어요.<br>위험은 — 설득의 메커니즘이 논리에서 신뢰감·카리스마·편집으로 이동했어요. 소크라테스가 그토록 경계했던 소피스트의 문제가 알고리즘을 타고 대규모로 재현되는 거예요.</p>
-          </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch2-a2', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 2 장 · 미디어의 영향력</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>그리고 알고리즘이 더하는 것</strong><br>고대의 말은 광장에서 자연스럽게 경쟁했어요. 유튜브는 "더 오래 보게 만드는 말"을 인위적으로 증폭시켜요. 자극적이고, 감정적이고, 결론이 단순한 콘텐츠가 구조적으로 유리하죠. 이건 고대 구술 문화에도, 텍스트 문화에도 없던 압력이에요.</p>
-          <p>결국 핵심 질문은 — 우리가 영상·말의 시대에 텍스트가 훈련시켰던 "논증을 요구하는 능력"을 유지할 수 있느냐인 것 같아요. 지금은 그게 점점 어려워지는 방향으로 가고 있고요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  // 8~10: ch3
-  { id: 'ch3-open', html: `
-    <div class="chap-header"><div class="chap-num">제 3 장</div><h2 class="chap-title">분절된 광장들</h2></div>
-    <div class="chap-intro" style="margin-bottom:24px">
-      <p class="speech" style="font-size:13px;font-weight:300;line-height:1.9;color:var(--ink-light);font-style:italic">유튜브는 온라인 광장인가? 수백만 개의 분리된 방인가?</p>
-    </div>
-    <div class="dialogue">
-      <div class="turn sky-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🙂</span><span class="speaker-name sky">바다</span></div>
-        <div class="speech-col"><div class="speech"><p>유튜브도 일종의 온라인 광장이라고 볼 수 있는 거지? 다만 청중들은 댓글 혹은 SNS나 커뮤 글로만 반응할 수 있는.</p></div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch3-a1', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 3 장 · 분절된 광장들</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>맞아요, 그런데 "광장"이라는 비유를 좀 더 눌러보면 중요한 차이가 드러나요.</p>
-          <p><strong>고대 광장과 같은 점</strong><br>누구나 모이고, 다양한 목소리가 경쟁하고, 청중의 반응이 즉각적으로 영향을 미친다는 구조는 비슷해요.</p>
-          <p><strong>결정적으로 다른 점</strong><br>고대 광장은 같은 공간에 있는 사람들이 같은 말을 들었어요. 소크라테스가 광장에서 말하면 거기 있는 모두가 동일한 내용을 들었죠. 그래서 공통의 현실 위에서 논쟁이 가능했어요.</p>
-          </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch3-a1b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 3 장 · 분절된 광장들</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>유튜브는 알고리즘이 사람마다 다른 광장을 배정해줘요. 옆 사람과 나는 같은 플랫폼에 있지만 완전히 다른 세계를 보고 있을 수 있죠. 이게 <em>필터버블</em> 문제인데 — 광장처럼 보이지만 실제로는 <em>수백만 개의 분리된 방</em>에 가깝다는 거예요.</p>
-          </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch3-a2', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 3 장 · 분절된 광장들</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>댓글·SNS 반응의 성격도 흥미로워요</strong><br>청중이 반응할 수 있다는 점에서 쌍방향처럼 보이지만, 실제로는 크리에이터에게 닿는 반응과 다른 청중에게 닿는 반응이 분리돼 있어요. 광장에서 누군가 반박하면 모두가 듣지만, 댓글은 크리에이터가 무시하면 그만이고 알고리즘이 묻어버릴 수도 있죠.</p>
-          </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch3-a2b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 3 장 · 분절된 광장들</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>오히려 댓글과 SNS 반응은 또 다른 말의 공간을 파생시키는 역할을 해요. 유튜브 영상 하나가 커뮤 글을 낳고, 그게 다시 반응 영상을 낳고 — 광장이 아니라 <em>서로 연결된 광장들의 네트워크</em>에 가까운 것 같아요.</p>
-          <p>그래서 유튜브를 광장으로 보는 건 맞는데, 단일한 광장이 아니라 <em>알고리즘이 설계한 분절된 광장들</em>이라는 게 핵심인 것 같아요.</p>
-          </div></div>
-      </div>
-    </div>` },
-
-  // ch4 — 필터버블
-  { id: 'ch4-open', html: `
-    <div class="chap-header"><div class="chap-num">제 4 장</div><h2 class="chap-title">필터버블이란 무엇인가</h2></div>
-    <div class="chap-intro" style="margin-bottom:24px">
-      <p class="speech" style="font-size:13px;font-weight:300;line-height:1.9;color:var(--ink-light);font-style:italic">엘리 프레이저가 2011년 경고한 개념 — 우리는 이미 비눗방울 안에 갇혀 있는가?</p>
-    </div>
-    <div class="dialogue">
-      <div class="turn sky-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🙂</span><span class="speaker-name sky">바다</span></div>
-        <div class="speech-col"><div class="speech"><p>필터버블은 무슨 말이야?</p></div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch4-a1', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 4 장 · 필터버블이란 무엇인가</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>쉽게 말하면 이래요.</p>
-          <p>유튜브나 SNS 알고리즘은 내가 좋아할 만한 것만 보여줘요. 내가 A라는 주장의 영상을 즐겨 보면, 알고리즘은 계속 A와 비슷한 영상을 추천하죠. 그러다 보면 나는 A를 반박하는 목소리를 거의 접하지 못하게 돼요.</p>
-          <p>마치 <em>비눗방울(bubble) 안에 갇힌 것처럼</em> 나와 비슷한 생각만 계속 보이는 거예요. 그 안에 있으면 세상이 다 나와 같은 생각인 줄 알게 되고요.</p>
-          </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch4-a1b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 4 장 · 필터버블이란 무엇인가</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>예를 들면 — 어떤 사람이 특정 정치 성향의 유튜브를 자주 보면, 알고리즘은 반대 성향의 영상은 거의 안 보여주고 비슷한 성향의 것만 계속 추천해요. 그 사람 눈에는 "세상 모두가 내 생각에 동의하는 것처럼" 보이게 되죠.</p>
-          <p>이게 왜 문제냐면 — 광장에서라면 다른 목소리를 자연스럽게 접했을 텐데, 유튜브에서는 그 기회 자체가 알고리즘에 의해 차단되는 거예요. 내가 선택한 게 아니라 플랫폼이 나도 모르게 걸러준 거라는 점이 핵심이에요.</p>
-          </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch4-a2', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 4 장 · 필터버블이란 무엇인가</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>이 개념을 처음 만든 사람은 엘리 프레이저(Eli Pariser)라는 미국의 인터넷 활동가예요.</p>
-          <p>2011년에 《The Filter Bubble》이라는 책을 쓰면서 이 개념을 처음 대중에게 알렸어요. 구글, 페이스북 같은 플랫폼이 개인화 알고리즘을 본격적으로 쓰기 시작할 때였는데, 그게 민주주의에 어떤 영향을 미칠지 경고한 거죠.</p>
-          </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch4-a2b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 4 장 · 필터버블이란 무엇인가</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>그가 유명해진 계기 중 하나는 TED 강연이었는데 — 자신의 페이스북 피드에서 보수 성향 친구들의 글이 어느 순간부터 사라졌다는 걸 발견한 경험을 얘기했어요. 자기도 모르는 사이에 알고리즘이 걸러버린 거였죠.</p>
-          <p>유튜브가 지금처럼 커지기 전에 이미 이 문제를 짚었다는 점에서 꽤 선구적인 개념이에요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  // ch5 — 집단주의 문화와 온라인 커뮤니티
-  { id: 'ch5-open', html: `
-    <div class="chap-header"><div class="chap-num">제 5 장</div><h2 class="chap-title">집단주의 문화와 온라인 커뮤니티</h2></div>
-    <div class="chap-intro" style="margin-bottom:24px">
-      <p class="speech" style="font-size:13px;font-weight:300;line-height:1.9;color:var(--ink-light);font-style:italic">다음 카페, 네이버 밴드, 동호회 — 개인화 알고리즘 이전, 한국의 초기 인터넷은 왜 커뮤니티 중심이었는가?</p>
-    </div>
-    <div class="dialogue">
-      <div class="turn sky-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🙂</span><span class="speaker-name sky">바다</span></div>
-        <div class="speech-col"><div class="speech"><p>지금은 한국도 개인화된 SNS를 주로 사용하는데, 옛날엔 온라인 동호회, 카페 서비스를 제공하는 커뮤니티 사이트가 인기를 끌었어. 이는 한국의 집단주의 문화와 관계가 있을까?</p></div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch5-a1', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 5 장 · 집단주의 문화와 온라인 커뮤니티</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>흥미로운 연결이에요. 꽤 설득력 있는 부분이 있어요.</p>
-          <p><strong>연결되는 측면</strong><br>한국의 집단주의 문화는 "나"보다 "우리"를 중심으로 정체성을 형성하는 경향이 있잖아요. 다음 카페, 네이버 밴드 같은 동호회 커뮤니티는 그 구조와 잘 맞았어요. 공통 관심사를 가진 집단에 소속되고, 그 안에서 정보를 공유하고, 멤버십 의식이 생기는 방식이요. 개인이 콘텐츠를 올리는 게 아니라 <em>커뮤니티가 주체</em>가 되는 구조였죠.</p>
-          <p>반면 초기 서구 인터넷 문화는 상대적으로 개인 블로그, 개인 홈페이지 중심이었어요. 개인이 자기 공간을 갖는 형태요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch5-a2', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 5 장 · 집단주의 문화와 온라인 커뮤니티</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>그런데 조심해야 할 부분도 있어요</strong><br>기술적·경제적 요인도 컸거든요. 당시 네이버와 다음이 카페 서비스를 무료로 강력하게 밀었고, 한국의 초고속 인터넷 보급률이 세계 최고 수준이었어요. 플랫폼이 그 방향으로 유도한 측면도 있죠.</p>
-          <p>그리고 지금 한국에서 개인화된 SNS가 주류가 된 걸 보면 — 집단주의 문화가 약해진 건지, 아니면 알고리즘과 스마트폰이라는 기술적 변화가 문화를 바꾼 건지 질문이 생겨요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch5-a2b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 5 장 · 집단주의 문화와 온라인 커뮤니티</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>집단주의 문화가 카페·동호회 형태와 잘 맞았던 건 사실이지만, 그게 원인이라기보다 <em>플랫폼 설계와 문화가 서로 맞아떨어진 것</em>에 가까운 것 같아요. 지금 개인화 SNS로의 전환은 문화보다 기술이 더 강하게 끌고 간 변화일 수 있고요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  // ch6 — 다음 아고라에서 아프리카TV까지
-  { id: 'ch6-open', html: `
-    <div class="chap-header"><div class="chap-num">제 6 장</div><h2 class="chap-title">다음 아고라에서 아프리카TV까지</h2></div>
-    <div class="chap-intro" style="margin-bottom:24px">
-      <p class="speech" style="font-size:13px;font-weight:300;line-height:1.9;color:var(--ink-light);font-style:italic">2000년대 중후반, 한국 온라인 공론의 전성기 — 그리고 2008년 촛불집회.</p>
-    </div>
-    <div class="dialogue">
-      <div class="turn sky-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🙂</span><span class="speaker-name sky">바다</span></div>
-        <div class="speech-col"><div class="speech"><p>한국 공론장의 역사를 말할 때 아고라, 시사 블로그, 아프리카TV도 이야기하고 싶어. 블로그랑 아프리카TV를 공론장으로 볼 수 있는지는 의문이지만, '다음 아고라'는 확실히 공론장이었던 것 같아.</p></div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch6-a1', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 6 장 · 다음 아고라에서 아프리카TV까지</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>정말 중요한 지점을 짚으셨어요. 계보에서 빠진 고리들이에요.</p>
-          <p><strong>다음 아고라</strong><br>가장 명확한 공론장이죠. 2008년 촛불집회의 실질적인 온라인 진원지였어요. 광우병 관련 청원이 수백만 서명을 모으고, 거기서 형성된 여론이 오프라인 집회로 이어졌으니까요. 구조 자체가 토론·청원·서명을 위해 설계된 공간이었다는 점에서 처음부터 공론장을 의도한 플랫폼이었어요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch6-a2', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 6 장 · 다음 아고라에서 아프리카TV까지</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>시사 블로거</strong><br>개인 블로그 자체는 공론장이라기보다 <em>발언대</em>에 가까워요. 그런데 당시 시사 블로거들이 특별했던 건 블로거 네트워크, 트랙백, 댓글로 서로 연결되면서 집합적으로 공론을 형성했다는 점이에요. 개별 블로그는 발언대지만 그 네트워크 전체가 공론장이었던 거죠.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch6-a3', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 6 장 · 다음 아고라에서 아프리카TV까지</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>아프리카TV</strong><br>시사 BJ들이 실시간으로 뉴스를 분석하고 시청자와 채팅으로 반응을 주고받는 구조는 쌍방향성 면에서 유튜브보다 오히려 앞섰어요. 지금 유튜브 정치 채널의 원형이 아프리카TV 시사 BJ 문화에서 나왔다고 볼 수 있죠. 다만 별풍선 경제와 결합되면서 자극적인 방향으로 흐르는 압력이 있었고, 그게 나중에 유튜브 알고리즘 문제와 같은 구조적 왜곡으로 이어졌어요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch6-a4', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 6 장 · 다음 아고라에서 아프리카TV까지</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>2008년 촛불집회가 흥미로운 건 다음 아고라·블로그·아프리카TV가 온라인에서 공론을 형성하고, 그게 오프라인 광장으로 폭발한 순간이었다는 거예요. 온라인과 오프라인 공론장이 처음으로 강하게 결합한 사례로 볼 수 있어요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  // ch7 — 조선 주막
-  { id: 'ch7-open', html: `
-    <div class="chap-header"><div class="chap-num">제 7 장</div><h2 class="chap-title">조선 주막, 백성의 광장</h2></div>
-    <div class="chap-intro" style="margin-bottom:24px">
-      <p class="speech" style="font-size:13px;font-weight:300;line-height:1.9;color:var(--ink-light);font-style:italic">알고리즘도, 플랫폼도 없이 — 그냥 같은 공간에 있었다는 것만으로 가능했던 공론장.</p>
-    </div>
-    <div class="dialogue">
-      <div class="turn sky-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🙂</span><span class="speaker-name sky">바다</span></div>
-        <div class="speech-col"><div class="speech"><p>시대를 좀 많이 거슬러 올라가서, 옛날 조선시대 주막도 백성들 사이의 공론장으로 볼 수 있을까?</p></div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch7-a1', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 7 장 · 조선 주막, 백성의 광장</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>충분히 볼 수 있어요. 오히려 꽤 흥미로운 비교예요.</p>
-          <p><strong>주막이 공론장으로 기능했던 측면</strong><br>주막은 신분과 지역을 넘어 사람들이 섞이는 몇 안 되는 공간이었어요. 장돌뱅이, 나그네, 농민, 하급 관리가 같은 공간에서 술을 마시며 이야기를 나눴죠. 과거 시험 결과, 세금 문제, 탐관오리 얘기 같은 것들이 오갔을 거예요. 유언비어와 민심이 퍼지는 통로이기도 했고요.<br>실제로 조선 조정이 주막에서 도는 말을 민심의 척도로 여겼다는 기록도 있어요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch7-a2', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 7 장 · 조선 주막, 백성의 광장</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>그런데 한계도 있었어요</strong><br>일단 여성은 거의 배제된 공간이었고, 문자를 아는 사람과 모르는 사람의 정보 격차가 컸어요. 논의가 축적되거나 확산되는 구조가 없었기 때문에 — 그날 그 자리에서 끝나는 경우가 많았죠. 공론이 형성되더라도 그것이 권력에 전달되거나 변화를 만드는 채널이 없었고요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch7-a2b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 7 장 · 조선 주막, 백성의 광장</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>비교하면 재미있는 지점이 있어요</strong><br>주막 → 광장 → 신문·라디오 → TV → 인터넷 커뮤니티·아고라·블로그·아프리카TV → 유튜브·SNS<br>이렇게 보면 공론장의 역사가 결국 <em>누가 말할 수 있고, 누가 들을 수 있고, 얼마나 멀리 퍼지는가</em>의 변화예요. 주막은 범위가 좁은 대신 쌍방향이었고, 유튜브는 범위가 넓은 대신 구조적으로 왜곡돼 있죠.</p>
-          <p>어떻게 보면 주막이 가졌던 자연스러운 쌍방향성과 신분을 넘는 혼합은 오히려 지금 우리가 잃어버린 것에 가까운 것 같아요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch8-open', html: `
-    <div class="chap-header"><div class="chap-num">제 8 장</div><h2 class="chap-title">서원·향교, 엘리트의 광장</h2></div>
-    <div class="chap-intro" style="margin-bottom:24px">
-      <p class="speech" style="font-size:13px;font-weight:300;line-height:1.9;color:var(--ink-light);font-style:italic">주막이 기층 민심의 통로였다면, 서원·향교·유향소는 그것을 정치적 압력으로 전환했다. 조선의 제도화된 공론장.</p>
-    </div>
-    <div class="dialogue">
-      <div class="turn sky-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🙂</span><span class="speaker-name sky">바다</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>주막이 당대 기층 민중의 여론을 들을 수 있는 역할을 했다면, 지배층이 구성원인 서원, 향교, 유향소는 공론장으로서 실질적으로 정치에 영향을 끼쳤잖아. 성균관도. 관직이 없는 일반 선비도 참여했다는 점에서 당대를 감안하면 꽤 선진적인 면이 있었다고 볼 수 있지 않을까? 그게 근대 이후로 넘어가면 신문과 방송 뉴스로 모습을 드러내는 언론일까?</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch8-a1', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 8 장 · 서원·향교, 엘리트의 광장</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>서원·향교·유향소가 공론장으로서 특별한 이유</strong><br>단순히 엘리트들의 모임이 아니라 <em>제도화된</em> 공론장이었다는 점이 핵심이에요. 의견이 집단적 의사로 수렴되고, 상소나 공론의 형태로 중앙 권력에 전달되는 채널이 있었죠. 주막이 민심의 반영이었다면, 이쪽은 민심을 <em>정치적 압력으로 전환</em>하는 기능을 했어요.</p>
-          <p>흥선대원군이 서원 철폐를 추진했다는 것 자체가 그 정치적 실효성을 증명하죠.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch8-a1b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 8 장 · 서원·향교, 엘리트의 광장</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>선진성이라는 평가에 대해</strong><br>동의하는 부분이 있어요. 권력을 가진 자가 아니라 <em>지식과 명분을 가진 자</em>에게도 발언권을 준다는 의미거든요. 하버마스가 말한 18세기 커피하우스·살롱의 공론장보다 앞선 시기에 비슷한 구조를 갖고 있었어요. 물론 성별·신분의 장벽은 분명한 한계고요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch8-a2', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 8 장 · 서원·향교, 엘리트의 광장</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>근대 언론으로의 연결</strong><br>권력 외부에서 권력을 비판하고, 집단적 의견을 형성하며, 정치에 실질적 압력을 가한다는 구조가 같아요. 다만 서원·향교는 <em>동질적 집단</em> 내부의 공론이었고, 근대 언론은 불특정 다수를 향해 열려 있다는 차이가 있어요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch8-a2b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 8 장 · 서원·향교, 엘리트의 광장</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>흐름을 이렇게 볼 수 있어요: 주막(기층 민심 반영) → 서원·향교(엘리트 공론의 정치화) → 근대 신문·방송(대중 공론) → 인터넷 카페·아고라·블로그·아프리카TV(온라인 공론의 전성기) → 유튜브·SNS(파편화된 공론)</p>
-          <p>아이러니하게도 참여자가 넓어질수록 공론의 정치적 응집력은 오히려 약해지는 경향이 있어요. 서원은 좁았지만 강했고, 유튜브는 넓지만 파편화돼 있죠.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch9-open', html: `
-    <div class="chap-header"><div class="chap-num">제 9 장</div><h2 class="chap-title">만민공동회에서 촛불까지</h2></div>
-    <div class="chap-intro" style="margin-bottom:24px">
-      <p class="speech" style="font-size:13px;font-weight:300;line-height:1.9;color:var(--ink-light);font-style:italic">1898년 광장에서 2008년 광장으로 — 몸이 거기 있다는 것 자체가 발언이 된다.</p>
-    </div>
-    <div class="dialogue">
-      <div class="turn sky-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🙂</span><span class="speaker-name sky">바다</span></div>
-        <div class="speech-col"><div class="speech"><p>독립협회의 만민공동회가 2008년 촛불집회 이후 각종 집회에서 시민 발언으로 계보를 이어가고 있는 것 같아. 이 이야기도 덧붙이고 싶어.</p></div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch9-a1', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 9 장 · 만민공동회에서 촛불까지</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>아주 자연스럽게 연결돼요. 오히려 이 계보가 들어가면 한국 공론장의 흐름이 훨씬 입체적으로 보여요.</p>
-          <p>만민공동회(1898)는 조선 역사상 최초로 신분과 관계없이 누구나 광장에 나와 발언할 수 있었던 자리예요. 백정, 상인, 여성까지 참여했고, 연사가 즉석에서 발언하면 청중이 호응하는 구조였죠. 서원·향교가 제도 안의 공론이었다면 만민공동회는 제도 밖, 거리의 공론이었어요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch9-a1b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 9 장 · 만민공동회에서 촛불까지</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>그게 100년을 건너 2008년 촛불집회에서 다시 나타나요. 누구나 무대에 올라 발언하는 자유발언대 형식이 만민공동회와 구조적으로 거의 같아요. 이후 보수·진보 막론하고 대규모 집회에서 시민 발언이 자리잡은 것도 그 연장선이고요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch9-a2', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 9 장 · 만민공동회에서 촛불까지</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>흥미로운 건 만민공동회와 촛불집회 사이에 공통점이 하나 더 있어요 — 둘 다 기존 제도적 채널이 막혔다고 느낀 시민들이 몸을 광장으로 가져온 방식이었다는 거예요.</p>
-          <p>주막(기층 민심) → 서원·향교(제도화된 엘리트 공론) → 만민공동회(최초의 신분 초월 광장 공론) → 근대 신문·방송(대중 공론) → 인터넷 카페·아고라·블로그·아프리카TV(온라인 공론의 전성기) → 촛불집회(온·오프 결합) → 유튜브·SNS(파편화된 공론)</p>
-          <p>디지털 공론이 아무리 발달해도 결정적인 순간에 사람들이 다시 광장으로 나오는 이유가 거기 있는 것 같아요. 몸이 거기 있다는 것 자체가 발언이 되는 거죠.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch9-q2', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 9 장 · 만민공동회에서 촛불까지</div>
-    <div class="dialogue">
-      <div class="turn sky-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🙂</span><span class="speaker-name sky">바다</span></div>
-        <div class="speech-col"><div class="speech"><p>그러고 보면 X가 트위터라는 이름으로 출발하던 초창기에는 창업자가 민주주의 공론장을 만들려는 의도가 있었던 거 같은데 맞아?</p></div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch9-a3', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 9 장 · 만민공동회에서 촛불까지</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>네, 맞아요! 기억이 정확해요.</p>
-          <p>트위터 공동창업자 잭 도시가 처음 트위터를 구상할 때 단순한 SNS가 아니라 공개적인 대화의 장을 만들겠다는 이상주의적 비전이 있었어요. "세계의 공론장(global town square)"이라는 표현을 직접 쓰기도 했고요.</p>
-          <p>실제로 2010년대 초 아랍의 봄 때 트위터가 민주화 운동의 도구로 쓰이면서 그 비전이 현실이 되는 것처럼 보이기도 했어요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch9-a3b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 9 장 · 만민공동회에서 촛불까지</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>아이러니한 반전</strong><br>일론 머스크가 트위터를 인수할 때 내세운 명분도 똑같이 "표현의 자유, 공론장 복원"이었어요. 잭 도시가 너무 검열을 많이 한다고 비판하면서요.</p>
-          <p>그런데 막상 인수 후에는 광고주 이탈, 극단적 콘텐츠 확산 등으로 오히려 공론장으로서의 신뢰가 떨어졌다는 평가가 많죠. 잭 도시가 머스크 인수를 처음엔 지지했다가 나중에 공개적으로 비판한 것도 그런 맥락이고요. 창업자의 이상 → 현실의 광고 비즈니스 → 머스크의 인수 → 다시 이상을 내세웠지만 혼란으로 귀결된, 꽤 드라마틱한 역사예요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch9-q3', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 9 장 · 만민공동회에서 촛불까지</div>
-    <div class="dialogue">
-      <div class="turn sky-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🙂</span><span class="speaker-name sky">바다</span></div>
-        <div class="speech-col"><div class="speech"><p>근데 한국에서는 일론 머스크의 정치 성향과는 상관없이 X는 뭔가 정치적으로 진보적인 매체로 여겨져. 비교적 최근 한국의 정치 격변 상황에서도 그런 분위기가 영향을 미쳤고.</p></div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch9-a4', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 9 장 · 만민공동회에서 촛불까지</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>맞아요, 되게 흥미로운 현상이에요.</p>
-          <p><strong>왜 한국에서 X가 진보적으로 여겨지냐면</strong><br>한국 트위터는 페미니즘·인권·노동 이슈에 민감한 20~30대가 주류를 형성해왔어요. 이게 오랫동안 누적되면서 플랫폼 자체의 이미지가 굳어진 거죠. 일론 머스크가 어떤 성향이든 이미 한국 내 이용자 문화가 그 방향으로 자리잡혀 있으니까요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch9-a4b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 9 장 · 만민공동회에서 촛불까지</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>2024년 계엄 사태 때</strong><br>실제로 작년 계엄 사태 당시 X가 굉장히 중요한 역할을 했죠. 새벽에 갑자기 터진 사건이라 기존 언론이 빠르게 대응하기 어려운 상황에서 X를 통해 실시간으로 정보가 퍼지고, 국회로 시민들이 모이는 데도 영향을 미쳤고요.</p>
-          <p>결국 플랫폼은 그릇이고, 그 안에 어떤 사람들이 모이느냐가 문화를 결정한다는 걸 잘 보여주는 사례인 것 같아요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch10-open', html: `
-    <div class="chap-header"><div class="chap-num">제 10 장</div><h2 class="chap-title">공론장의 재건은 가능할까</h2></div>
-    <div class="chap-intro" style="margin-bottom:24px">
-      <p class="speech" style="font-size:13px;font-weight:300;line-height:1.9;color:var(--ink-light);font-style:italic">파편화된 미디어 환경에서 공론장의 재건은 가능한가. 그 조건과 한계를 묻다.</p>
-    </div>
-    <div class="dialogue">
-      <div class="turn sky-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🙂</span><span class="speaker-name sky">바다</span></div>
-        <div class="speech-col"><div class="speech"><p>라디오나 공중파 방송은 비록 일방향이었지만 공론이 이루어질 수 있는 공간을 마련했어. 그들도 KBS, MBC, SBS 뉴스는 같이 봤지. 하지만 지금은 TV 뉴스도 MBC와 종편으로 갈라졌어. 이처럼 파편화된 시대에 다시 공론을 위한 공간을 마련할 가능성이 있을까?</p></div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch10-a1', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 10 장 · 공론장의 재건은 가능할까</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p>굉장히 중요한 질문인데, 솔직히 말하면 낙관하기 어려운 측면이 많아요.</p>
-          <p><strong>왜 공론장이 가능했나 — 그 조건을 먼저 보면</strong><br>KBS·MBC·SBS가 공통 기반이 될 수 있었던 건 단순히 채널이 적어서가 아니에요. 선택지가 제한된 기술적 환경 속에서 같은 정보를 같은 시간에 소비하는 동시성이 있었어요. 저녁 9시 뉴스를 온 가족이 같이 보는 문화요. 그게 최소한의 공통 현실을 만들었죠.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch10-a1b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 10 장 · 공론장의 재건은 가능할까</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>지금 그 조건이 구조적으로 무너졌어요</strong><br>단순히 매체가 많아진 게 아니라, 알고리즘이 사람마다 다른 현실을 배정하고, 플랫폼들이 그 파편화로 돈을 버는 구조예요. 공론장을 만드는 게 플랫폼의 이해관계와 정반대에 있는 거죠.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch10-a2', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 10 장 · 공론장의 재건은 가능할까</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>가능성을 찾는다면</strong><br>공영방송 강화 — 그런데 한국에선 공영방송 자체가 이미 신뢰를 잃고 정치적으로 논란이 많아서 쉽지 않죠.<br>플랫폼 규제 — 알고리즘의 파편화 효과를 법으로 제어하자는 논의가 유럽을 중심으로 있어요. 그런데 표현의 자유와 충돌하는 문제가 있고요.<br>미디어 리터러시 교육 — 개인이 필터버블을 스스로 인식하고 벗어나게 하자는 접근인데, 현실적으로 효과가 제한적이에요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  { id: 'ch10-a2b', html: `
-    <div class="chap-num" style="margin-bottom:16px">제 10 장 · 공론장의 재건은 가능할까</div>
-    <div class="dialogue">
-      <div class="turn claude-turn">
-        <div class="speaker-col"><span class="speaker-avatar">🤖</span><span class="speaker-name claude">클로드</span></div>
-        <div class="speech-col"><div class="speech">
-          <p><strong>그런데 근본적인 문제가 있어요</strong><br>공론장은 기술의 문제이기 전에 "다른 생각을 가진 사람과 같은 현실을 공유하겠다는 의지"의 문제예요. 지금은 그 의지 자체가 약해지고 있는 것 같아요. 불편한 목소리를 굳이 들을 이유가 없는 환경이 됐으니까요.</p>
-          <p>어쩌면 지금 필요한 건 새로운 공론장을 설계하는 것보다, 왜 우리가 다른 목소리를 들어야 하는가에 대한 사회적 합의를 다시 만드는 일일 수 있어요. 기술이 해결할 수 있는 문제가 아니라는 점에서 더 어렵고요.</p>
-        </div></div>
-      </div>
-    </div>` },
-
-  // 17~20: ch6
-  { id: 'colophon', html: `
-    <div class="colophon" style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;">
-      <div class="colophon-label">대담을 마치며</div>
-      <p class="colophon-text">주막(기층 민심) → 서원·향교(제도화된 엘리트 공론) → 만민공동회(최초의 신분 초월 광장 공론)<br>→ 근대 신문·방송(대중 공론) → 인터넷 카페·커뮤니티(집단주의적 온라인 공론)<br>→ 다음 아고라·블로그·아프리카TV(온라인 공론의 전성기)<br>→ 촛불집회(온·오프 결합) → X·유튜브·SNS(파편화, 그러나 위기 시 결집)<br><br>결국 "누가 말할 수 있고, 누가 들을 수 있고, 얼마나 멀리 퍼지는가"의 변화다.</p>
-      <div class="colophon-ornament">❧</div>
-    </div>` },
-];
-
-const TOTAL = PAGES.length;
-const TOC_LABELS = [['표지',0],['목차',1],['구술성의 귀환인가',2],['미디어의 영향력',6],['분절된 광장들',10],['필터버블이란 무엇인가',15],['집단주의 문화와 온라인 커뮤니티',20],['다음 아고라에서 아프리카TV까지',24],['조선 주막, 백성의 광장',29],['서원·향교, 엘리트의 광장',33],['만민공동회에서 촛불까지',38],['공론장의 재건은 가능할까',48]];
-
-let current = 0;
-let isAnimating = false;
-let fontLevel = 0;
-
-// ── OVERFLOW INDICATOR ──
-// 페이지 내용이 넘칠 경우 하단에 "▼ 계속" 표시 및 자동 페이지 분할 안내
-function checkOverflow() {
-  const containers = [];
-  if (isDesktop()) {
-    containers.push(
-      { el: document.getElementById('leftInner'),  idx: current % 2 === 0 || isSinglePage(current) ? current : current - 1 },
-      { el: document.getElementById('rightInner'), idx: current % 2 === 0 || isSinglePage(current) ? current + 1 : current }
-    );
-  } else {
-    containers.push({ el: document.getElementById('pageSingle'), idx: current });
-  }
-  for (const { el } of containers) {
-    if (!el) continue;
-    const overflow = el.scrollHeight > el.clientHeight + 8;
-    let indicator = el.querySelector('.overflow-indicator');
-    if (overflow) {
-      if (!indicator) {
-        indicator = document.createElement('div');
-        indicator.className = 'overflow-indicator';
-        indicator.style.cssText = 'position:sticky;bottom:0;left:0;right:0;text-align:center;padding:6px 0 2px;font-size:11px;color:var(--accent-light);background:linear-gradient(transparent,var(--paper) 60%);pointer-events:none;';
-        indicator.textContent = '▼';
-        el.appendChild(indicator);
-      }
-    } else {
-      if (indicator) indicator.remove();
-    }
-  }
-}
-
-// ── RENDER ──
-function isDesktop() { return window.innerWidth >= 700; }
-
-function setContent(el, idx) {
-  if (idx < 0 || idx >= TOTAL) { el.innerHTML = ''; return; }
-  el.innerHTML = PAGES[idx].html;
-  el.scrollTop = 0;
-}
-
-function renderMobile(idx) {
-  const el = document.getElementById('pageSingle');
-  setContent(el, idx);
-}
-
-function renderDesktop(leftIdx, rightIdx) {
-  setContent(document.getElementById('leftInner'), leftIdx);
-  setContent(document.getElementById('rightInner'), rightIdx);
-}
-
-function isSinglePage(idx) { return idx === 0 || idx === 1; }
-
-function render(idx) {
-  if (isDesktop()) {
-    if (isSinglePage(idx)) {
-      setContent(document.getElementById('leftInner'), idx);
-      document.getElementById('rightInner').innerHTML = '';
-    } else {
-      const off = idx - 2;
-      const left = off % 2 === 0 ? idx : idx - 1;
-      renderDesktop(left, left + 1);
-    }
-  } else {
-    renderMobile(idx);
-  }
-  updateNav();
-  setTimeout(checkOverflow, 80);
-}
-
-function updateNav() {
-  document.getElementById('btnPrev').disabled = current === 0;
-  document.getElementById('btnNext').disabled = isDesktop() ? current + 1 >= TOTAL : current >= TOTAL - 1;
-  const total = isDesktop() ? Math.ceil(TOTAL / 2) : TOTAL;
-  const cur = isDesktop() ? Math.floor(current / 2) + 1 : current + 1;
-  document.getElementById('pageIndicator').textContent = `${cur} / ${total}`;
-}
-
-// ── PAGE FLIP ANIMATION (desktop) ──
-function flipForward(fromLeft, fromRight, toLeft, toRight) {
-  if (isAnimating) return;
-  isAnimating = true;
-
-  const flipPanel = document.getElementById('flipPanel');
-  const flipFront = document.getElementById('flipFront');
-  const flipBack  = document.getElementById('flipBack');
-
-  // front = current right page, back = next left page
-  setContent(flipFront, fromRight);
-  setContent(flipBack,  toLeft);
-  flipPanel.style.display = 'block';
-  flipPanel.classList.remove('flipping-back');
-  flipPanel.classList.add('flipping-forward');
-
-  setTimeout(() => {
-    flipPanel.classList.remove('flipping-forward');
-    flipPanel.style.display = 'none';
-    renderDesktop(toLeft, toRight);
-    isAnimating = false;
-  }, 620);
-}
-
-function flipBackward(fromLeft, fromRight, toLeft, toRight) {
-  if (isAnimating) return;
-  isAnimating = true;
-
-  const flipPanel = document.getElementById('flipPanel');
-  const flipFront = document.getElementById('flipFront');
-  const flipBack  = document.getElementById('flipBack');
-
-  // back = current left page, front = previous right page
-  setContent(flipBack,  fromLeft);
-  setContent(flipFront, toRight);
-  flipPanel.style.transform = 'rotateY(-180deg)';
-  flipPanel.style.display = 'block';
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      flipPanel.classList.remove('flipping-forward');
-      flipPanel.classList.add('flipping-back');
-    });
-  });
-
-  setTimeout(() => {
-    flipPanel.classList.remove('flipping-back');
-    flipPanel.style.display = 'none';
-    flipPanel.style.transform = '';
-    renderDesktop(toLeft, toRight);
-    isAnimating = false;
-  }, 620);
-}
-
-// ── NAVIGATION ──
-function goTo(idx, skipAnim) {
-  if (idx < 0 || idx >= TOTAL) return;
-  if (isAnimating) return;
-
-  const prev = current;
-  current = idx;
-
-  if (!isDesktop() || skipAnim) {
-    render(current);
-    return;
-  }
-
-  // desktop flip
-  const getLeft = (i) => {
-    if (i === 0 || i === 1) return i;
-    const off = i - 2;
-    return off % 2 === 0 ? i : i - 1;
+  const body = document.body;
+  let size = 16;
+  try { size = Number(localStorage.getItem("public-size")) || 16; } catch (e) {}
+  const apply = () => {
+    body.style.setProperty("--size", size + "px");
   };
-  const prevLeft = getLeft(prev);
-  const curLeft  = getLeft(current);
-
-  // 단독 페이지(표지/목차)가 포함된 이동은 flip 없이 바로 렌더
-  if (isSinglePage(prev) || isSinglePage(current)) {
-    render(current);
-    updateNav();
-    return;
-  }
-
-  if (curLeft > prevLeft) {
-    flipForward(prevLeft, prevLeft + 1, curLeft, curLeft + 1);
-  } else if (curLeft < prevLeft) {
-    flipBackward(prevLeft, prevLeft + 1, curLeft, curLeft + 1);
-  } else {
-    render(current);
-  }
-  updateNav();
-}
-
-function changePage(dir) {
-  if (isAnimating) return;
-  if (isDesktop()) {
-    const step = (isSinglePage(current) || isSinglePage(current + dir)) ? 1 : 2;
-    goTo(current + dir * step);
-  } else {
-    goTo(current + dir);
-  }
-}
-
-// ── INIT ──
-render(0);
-
-// TOC
-const tocList = document.getElementById('tocList');
-TOC_LABELS.forEach(([label, pageIdx], i) => {
-  const li = document.createElement('li');
-  li.className = 'toc-item';
-  li.innerHTML = `<span class="toc-num">${i < 2 ? '—' : i - 1}</span><span class="toc-name">${label}</span>`;
-  li.onclick = () => { closeToc(); goTo(pageIdx); };
-  tocList.appendChild(li);
-});
-
-// NAV BUTTONS
-document.getElementById('btnPrev').onclick = () => changePage(-1);
-document.getElementById('btnNext').onclick = () => changePage(1);
-
-// KEYBOARD
-document.addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changePage(1);
-  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   changePage(-1);
-  if (e.key === 't' || e.key === 'T') toggleToc();
-});
-
-// TOUCH SWIPE
-let tx = 0;
-document.getElementById('pagesWrap').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive:true});
-document.getElementById('pagesWrap').addEventListener('touchend', e => {
-  const dx = e.changedTouches[0].clientX - tx;
-  if (Math.abs(dx) > 50) changePage(dx < 0 ? 1 : -1);
-}, {passive:true});
-
-// FONT SIZE
-document.getElementById('btnFontDown').onclick = () => {
-  const b = document.body;
-  b.classList.remove('font-sm','font-lg');
-  if (fontLevel > -1) fontLevel--;
-  if (fontLevel === -1) b.classList.add('font-sm');
-};
-document.getElementById('btnFontUp').onclick = () => {
-  const b = document.body;
-  b.classList.remove('font-sm','font-lg');
-  if (fontLevel < 1) fontLevel++;
-  if (fontLevel === 1) b.classList.add('font-lg');
-};
-
-// DARK MODE
-document.getElementById('btnDark').onclick = () => {
-  document.body.classList.toggle('dark');
-  document.getElementById('btnDark').textContent = document.body.classList.contains('dark') ? '☀' : '☾';
-};
-
-// TOC
-document.getElementById('btnToc').onclick = toggleToc;
-function toggleToc() { document.getElementById('tocOverlay').classList.toggle('open'); }
-function closeToc() { document.getElementById('tocOverlay').classList.remove('open'); }
-
-// RESIZE
-window.addEventListener('resize', () => { render(current); });
-
-// EVENT DELEGATION — handles dynamically injected onclick targets
-document.getElementById('pagesWrap').addEventListener('click', e => {
-  const el = e.target.closest('[data-goto]');
-  if (el) goTo(parseInt(el.dataset.goto));
-});
+  apply();
+  const change = (d) => {
+    size = Math.min(22, Math.max(13, size + d));
+    apply();
+    try { localStorage.setItem("public-size", String(size)); } catch (e) {}
+  };
+  document.getElementById("fs-down").addEventListener("click", () => change(-1));
+  document.getElementById("fs-up").addEventListener("click", () => change(1));
 </script>
 </body>
 </html>
