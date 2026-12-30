@@ -90,6 +90,10 @@
   .colophon p { font-size: 14px; color: var(--muted); line-height: 2; }
   .colophon .ornament { margin: 20px 0 0; }
 
+  #savehint { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 12px); z-index: 64; max-width: calc(100vw - 24px);
+    padding: 10px 16px; border-radius: 999px; background: var(--fg); color: var(--bg); font-family: var(--sans); font-size: 13px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; text-align: center; }
+  #savehint.show { opacity: 1; transform: translate(-50%, 0); }
   /* 이어 읽기 안내 */
   #resume { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 12px); z-index: 65; display: flex; align-items: center; gap: 10px;
     max-width: calc(100vw - 24px); padding: 10px 12px 10px 16px; border-radius: 999px; background: var(--fg); color: var(--bg);
@@ -184,6 +188,7 @@
   </span>
 </div>
 <div class="toc-backdrop" id="toc-backdrop"></div>
+<div id="savehint" role="status" aria-live="polite">읽던 곳은 자동으로 저장돼요. 다음에 들어오면 이어 읽을 수 있어요.</div>
 <div id="resume" role="status" aria-live="polite">
   <span class="msg" id="resume-msg"></span>
   <button type="button" class="go" id="resume-go">이어 읽기</button>
@@ -623,7 +628,17 @@
   const savePos = () => {
     if (!saving) return;
     const p = posNow();
-    try { if (p && window.scrollY > 300) localStorage.setItem(RKEY, JSON.stringify(p)); } catch (e) {}
+    try {
+      if (p && window.scrollY > 300) {
+        localStorage.setItem(RKEY, JSON.stringify(p));
+        if (!localStorage.getItem("resume-hint-seen")) {
+          localStorage.setItem("resume-hint-seen", "1");
+          const hint = document.getElementById("savehint");
+          hint.classList.add("show");
+          setTimeout(() => hint.classList.remove("show"), 5000);
+        }
+      }
+    } catch (e) {}
   };
   let t3 = 0;
   window.addEventListener("scroll", () => { clearTimeout(t3); t3 = setTimeout(savePos, 400); }, { passive: true });
