@@ -115,6 +115,9 @@
   body { padding-top: 48px; }
   .topbar { display: flex; position: fixed; top: 0; left: 0; right: 0; height: 48px; z-index: 55;
     align-items: center; gap: 12px; padding: 0 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .topbar .home { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; margin-right: -4px;
+    border-radius: 50%; color: var(--fg); text-decoration: none; }
+  .topbar .home:hover { background: var(--card); }
   .topbar .t { font-size: 14px; font-weight: 700; white-space: nowrap; }
   .topbar .sep { width: 1px; height: 14px; background: var(--line); flex: none; }
   .topbar .cur { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -169,6 +172,7 @@
 <body>
 <div id="progress" aria-hidden="true"><div class="fill"></div></div>
 <div class="topbar">
+  <a class="home" href="/" target="_blank" rel="noopener noreferrer" aria-label="홈페이지로 가기" title="홈페이지"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
   <span class="t">미디어와 공론장</span>
   <span class="sep"></span>
   <span class="cur" id="cur-chap" aria-live="polite"></span>
