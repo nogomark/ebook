@@ -17,6 +17,11 @@
     --serif: 'Noto Serif KR', Georgia, serif;
     --sans: 'Noto Sans KR', system-ui, sans-serif;
   }
+  :root[data-theme="dark"] {
+    --bg: #141414; --fg: #e9e6df; --muted: #a39d92; --accent: #c9a45c; --accent-light: #b58f45;
+    --card: #1d1d1d; --line: #2f2f2f; --sky: #9fb8d6; --sky-bg: #1b1b1b; --claude-bg: #182029;
+    color-scheme: dark;
+  }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
@@ -105,6 +110,7 @@
   .topbar .cur { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topbar .tools { display: flex; gap: 6px; flex: none; margin-left: auto; }
   .topbar .tools button { padding: 5px 12px; }
+  #theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 5px 10px; }
   #progress { top: 45px; }
   section.chapter { scroll-margin-top: 64px; }
   nav.toc { top: 72px; max-height: calc(100vh - 96px); }
@@ -148,6 +154,7 @@
     .turn.claude + .turn.claude .who, .turn.sky + .turn.sky .who { display: none; }
   }
 </style>
+<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 </head>
 <body>
 <div id="progress" aria-hidden="true"><div class="fill"></div></div>
@@ -156,6 +163,7 @@
   <span class="sep"></span>
   <span class="cur" id="cur-chap" aria-live="polite"></span>
   <span class="tools">
+    <button type="button" id="theme-toggle" aria-label="화면 모드 전환 (라이트/다크)" title="라이트/다크 전환"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3a.6.6 0 0 0-.8-.7A10 10 0 1 0 21.7 15.3a.6.6 0 0 0-.7-.8z"/></svg></button>
     <button type="button" id="fs-down" aria-label="글자 작게">가−</button>
     <button type="button" id="fs-up" aria-label="글자 크게">가+</button>
     <button type="button" id="toc-open" class="toc-btn" aria-controls="toc" aria-expanded="false">차례</button>
@@ -565,6 +573,19 @@
   let raf2 = 0; function schedule2(fn) { cancelAnimationFrame(raf2); raf2 = requestAnimationFrame(fn); }
   window.addEventListener("resize", updateCur);
   updateCur();
+
+  // 라이트/다크 전환
+  const themeBtn = document.getElementById("theme-toggle");
+  const ICON_MOON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3a.6.6 0 0 0-.8-.7A10 10 0 1 0 21.7 15.3a.6.6 0 0 0-.7-.8z"/></svg>`;
+  const ICON_SUN = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>`;
+  const syncTheme = () => { themeBtn.innerHTML = document.documentElement.dataset.theme === "dark" ? ICON_SUN : ICON_MOON; };
+  themeBtn.addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    if (dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+    syncTheme();
+  });
+  syncTheme();
 </script>
 </body>
 </html>
