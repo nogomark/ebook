@@ -3,15 +3,6 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<script>
-  /* 저장된 테마가 없으면 라이트 모드가 기본값. 깜빡임 방지를 위해 가장 먼저 실행 */
-  (function () {
-    var t = null;
-    try { t = localStorage.getItem('theme'); } catch (e) {}
-    if (t !== 'dark' && t !== 'light') t = 'light';
-    document.documentElement.setAttribute('data-theme', t);
-  })();
-</script>
 <title>미디어와 공론장 · 하늘바다·클로드 대담</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,7 +108,31 @@
   #progress { top: 45px; }
   section.chapter { scroll-margin-top: 64px; }
   nav.toc { top: 72px; max-height: calc(100vh - 96px); }
-  .toc-btn, .toc-close, .toc-backdrop, .toc-inline { display: none; }
+  .toc-close, .toc-backdrop, .toc-inline { display: none; }
+  .toc-btn { display: inline-block; }
+
+  /* 창이 좁으면(≤1000px) 차례는 접히고 '차례' 버튼으로 연다 */
+  @media (max-width: 1000px) {
+    .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .content { margin: 0 auto; }
+    /* 차례: 오른쪽에서 밀려 나오는 패널 */
+    nav.toc { position: fixed; top: 0; right: 0; bottom: 0; width: min(86vw, 340px); max-height: none;
+      margin: 0; padding: 20px 24px 32px; background: var(--bg); border-left: 1px solid var(--line);
+      box-shadow: -8px 0 24px rgba(0,0,0,.08); overflow-y: auto; z-index: 80;
+      transform: translateX(100%); visibility: hidden;
+      transition: transform .25s ease, visibility 0s linear .25s; }
+    nav.toc.open { transform: none; visibility: visible; transition: transform .25s ease, visibility 0s; }
+    .toc-close { display: block; margin: 0 0 20px auto; }
+    .toc-backdrop { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 70;
+      opacity: 0; pointer-events: none; transition: opacity .25s; }
+    .toc-backdrop.open { opacity: 1; pointer-events: auto; }
+  }
+  /* 넓은 화면에서 사용자가 차례를 접은 경우 */
+  @media (min-width: 1001px) {
+    body.toc-collapsed .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    body.toc-collapsed nav.toc { display: none; }
+    body.toc-collapsed .content { margin: 0 auto; }
+  }
 
   @media (max-width: 760px) {
     .wrap { grid-template-columns: 1fr; gap: 0; }
@@ -131,37 +146,6 @@
     .turn { flex-direction: column; gap: 4px; }
     .who { flex: none; }
     .turn.claude + .turn.claude .who, .turn.sky + .turn.sky .who { display: none; }
-
-    /* 차례: 오른쪽에서 밀려 나오는 패널 */
-    nav.toc { position: fixed; top: 0; right: 0; bottom: 0; width: min(86vw, 340px); max-height: none;
-      margin: 0; padding: 20px 24px 32px; background: var(--bg); border-left: 1px solid var(--line);
-      box-shadow: -8px 0 24px rgba(0,0,0,.08); overflow-y: auto; z-index: 80;
-      transform: translateX(100%); visibility: hidden;
-      transition: transform .25s ease, visibility 0s linear .25s; }
-    nav.toc.open { transform: none; visibility: visible; transition: transform .25s ease, visibility 0s; }
-    .toc-close { display: block; margin: 0 0 20px auto; }
-    .toc-backdrop { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 70;
-      opacity: 0; pointer-events: none; transition: opacity .25s; }
-    .toc-backdrop.open { opacity: 1; pointer-events: auto; }
-  }
-  /* 테마 토글 버튼 */
-  .theme-toggle {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 32px; height: 32px; padding: 0; border-radius: 50%;
-    font-size: 15px; line-height: 1; color: var(--fg);
-    background: transparent; border: 1px solid var(--line);
-    cursor: pointer; transition: color .2s, border-color .2s;
-  }
-  .topbar .tools .theme-toggle { padding: 0; }
-  .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
-  .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  /* 다크 모드 */
-  html[data-theme="dark"] {
-    color-scheme: dark;
-    --bg: #141413; --fg: #ece8e1; --muted: #aaa397; --accent: #dcb878; --accent-light: #c9a461;
-    --card: #1e1d1a; --line: #3a3731;
-    --sky: #9dbfe0; --sky-bg: #1c1f24; --claude-bg: #1a2130;
   }
 </style>
 </head>
@@ -175,7 +159,6 @@
     <button type="button" id="fs-down" aria-label="글자 작게">가−</button>
     <button type="button" id="fs-up" aria-label="글자 크게">가+</button>
     <button type="button" id="toc-open" class="toc-btn" aria-controls="toc" aria-expanded="false">차례</button>
-    <button type="button" id="theme-toggle" class="theme-toggle" aria-label="다크 모드로 전환" aria-pressed="false">☾</button>
   </span>
 </div>
 <div class="toc-backdrop" id="toc-backdrop"></div>
@@ -539,12 +522,25 @@
     openBtn.setAttribute("aria-expanded", String(open));
     document.body.style.overflow = open ? "hidden" : "";
   };
-  openBtn.addEventListener("click", () => setToc(true));
+  const narrow = window.matchMedia("(max-width: 1000px)");
+  const COLLAPSE_KEY = "toc-collapsed";
+  const setCollapsed = (c) => {
+    document.body.classList.toggle("toc-collapsed", c);
+    openBtn.setAttribute("aria-expanded", String(!c));
+    try { localStorage.setItem(COLLAPSE_KEY, c ? "1" : "0"); } catch (e) {}
+  };
+  try { if (localStorage.getItem(COLLAPSE_KEY) === "1") { document.body.classList.add("toc-collapsed"); } } catch (e) {}
+  if (!narrow.matches) openBtn.setAttribute("aria-expanded", String(!document.body.classList.contains("toc-collapsed")));
+  openBtn.addEventListener("click", () => {
+    if (narrow.matches) setToc(true);
+    else setCollapsed(!document.body.classList.contains("toc-collapsed"));
+    setTimeout(() => window.dispatchEvent(new Event("resize")), 50);
+  });
   document.getElementById("toc-close").addEventListener("click", () => setToc(false));
   backdrop.addEventListener("click", () => setToc(false));
   toc.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setToc(false)));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") setToc(false); });
-  window.matchMedia("(min-width: 761px)").addEventListener("change", (e) => { if (e.matches) setToc(false); });
+  window.matchMedia("(min-width: 1001px)").addEventListener("change", (e) => { if (e.matches) setToc(false); });
 
   // 상단 바: 현재 읽는 장 표시
   const cur = document.getElementById("cur-chap");
@@ -569,26 +565,6 @@
   let raf2 = 0; function schedule2(fn) { cancelAnimationFrame(raf2); raf2 = requestAnimationFrame(fn); }
   window.addEventListener("resize", updateCur);
   updateCur();
-
-  // 테마 토글 (선택은 localStorage 'theme'에 저장 — 홈페이지와 공유)
-  (function () {
-    const root = document.documentElement;
-    const btn = document.getElementById("theme-toggle");
-    const paint = () => {
-      const dark = root.getAttribute("data-theme") === "dark";
-      btn.textContent = dark ? "☀" : "☾";
-      btn.setAttribute("aria-label", dark ? "라이트 모드로 전환" : "다크 모드로 전환");
-      btn.setAttribute("title", dark ? "라이트 모드" : "다크 모드");
-      btn.setAttribute("aria-pressed", String(dark));
-    };
-    paint();
-    btn.addEventListener("click", () => {
-      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem("theme", next); } catch (e) {}
-      paint();
-    });
-  })();
 </script>
 </body>
 </html>
